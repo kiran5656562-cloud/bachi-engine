@@ -37,3 +37,23 @@ After training a local model and matching tokenizer, run:
     bachi_generate tokenizer.bpe model.bmdl "Your prompt" 64 0.8 12345
 
 The runtime supports greedy decoding (temperature 0), temperature sampling, top-k/top-p filtering, repetition penalty, and deterministic seeds. The current checkpoint is still a tiny bigram baseline that predicts from the latest token only; it is not yet the M4 hybrid model.
+
+
+## Transformer research prototype (not yet the Android runtime)
+
+A separate Python reference trainer now defines a decoder-only causal Transformer from random initialization. The default profile uses an 8,192-token vocabulary, width 536, six blocks, eight attention heads, and context 128. Its unique FP32 parameter storage is designed to be approximately 100 MB. This is an architecture target, **not evidence that a 100 MB model has been trained**.
+
+Prepare your own UTF-8 text documents (at least two files, split by document):
+
+    python tools/prepare_transformer_data.py --input-dir corpus-text --output-dir build/data --vocab-size 8192
+
+Train from scratch:
+
+    python tools/transformer_train.py --train-ids build/data/train.ids --validation-ids build/data/validation.ids --output build/bachi-transformer --epochs 1
+
+Export the model tensors and the matching native Android tokenizer:
+
+    python tools/transformer_export.py --checkpoint build/bachi-transformer.weights.pt --output build/bachi-transformer.bachi
+    python tools/tokenizer_export_bpe.py --tokenizer build/data/tokenizer.json --output build/bachi-tokenizer.bpe
+
+The .bachi tensor bundle and .bpe tokenizer must come from the same training run. The Python generator is a reference implementation. Native C++ Transformer inference, Android JNI integration, real-corpus training, and on-device latency and memory validation remain unfinished. The current Android app still uses its existing tiny RNN path; it does not yet load the Transformer bundle.
