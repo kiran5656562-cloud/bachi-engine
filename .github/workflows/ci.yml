@@ -64,3 +64,52 @@ jobs:
           name: bachi-engine-arm64-m1
           path: dist-arm64/
           retention-days: 14
+
+  starter-corpus-training:
+    name: Train Bachi starter model from scratch
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+      - name: Build RNN training and generation tools
+        run: |
+          cmake -S . -B build-training -DCMAKE_BUILD_TYPE=Release -DBACHI_BUILD_TESTS=OFF
+          cmake --build build-training --target bachi_rnn_train bachi_rnn_generate -j2
+      - name: Download public-domain starter texts
+        run: |
+          mkdir -p corpus
+          curl --fail --location --retry 3 https://www.gutenberg.org/cache/epub/1342/pg1342.txt -o corpus/austen.txt
+          curl --fail --location --retry 3 https://www.gutenberg.org/cache/epub/11/pg11.txt -o corpus/carroll.txt
+          curl --fail --location --retry 3 https://www.gutenberg.org/cache/epub/84/pg84.txt -o corpus/shelley.txt
+          cat corpus/austen.txt corpus/carroll.txt corpus/shelley.txt > corpus/source.txt
+          test "$(wc -c < corpus/source.txt)" -le 16777216
+      - name: Audit and split training data
+        run: |
+          cat > corpus/metadata.json <<'JSON'
+          {
+            "title": "Bachi public-domain English starter corpus",
+            "source": "Project Gutenberg ebooks 1342, 11, and 84; official plain-text cache",
+            "license": "Underlying works are public domain; verify jurisdiction and individual records. Respect Project Gutenberg distribution terms and trademarks.",
+            "attribution": "Jane Austen; Lewis Carroll; Mary Wollstonecraft Shelley; Project Gutenberg (gutenberg.org)"
+          }
+          JSON
+          python3 tools/audit_corpus.py corpus/source.txt --metadata corpus/metadata.json --out-dir build-training/corpus
+      - name: Train model from random initialization
+        run: |
+          ./build-training/bachi_rnn_train build-training/corpus/train.txt build-training/bachi.bpe build-training/bachi.brnn 512 64 3 build-training/corpus/validation.txt | tee build-training/training-report.txt
+          test -s build-training/bachi.bpe
+          test -s build-training/bachi.brnn
+          ./build-training/bachi_rnn_generate build-training/bachi.bpe build-training/bachi.brnn "The story" 40 | tee build-training/sample.txt
+          test -s build-training/sample.txt
+      - name: Package checkpoint and reproducibility evidence
+        run: |
+          cp build-training/corpus/manifest.json build-training/manifest.json
+          cp corpus/metadata.json build-training/source-metadata.json
+          tar -czf bachi-starter-trained.tar.gz -C build-training bachi.bpe bachi.brnn manifest.json source-metadata.json training-report.txt sample.txt corpus/train.txt corpus/validation.txt
+      - name: Upload trained checkpoint
+        uses: actions/upload-artifact@v6
+        with:
+          name: bachi-starter-trained-rnn
+          path: bachi-starter-trained.tar.gz
+          retention-days: 30
