@@ -15,7 +15,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
       - name: Validate corpus audit tool
-        run: python3 -m py_compile tools/audit_corpus.py
+        run: python3 -m py_compile tools/audit_corpus.py tools/clean_gutenberg_corpus.py
       - name: Configure CMake (Host)
         run: cmake -S . -B build-host -DCMAKE_BUILD_TYPE=Release
       - name: Build Host Targets
@@ -84,6 +84,7 @@ jobs:
           curl --fail --location --retry 3 https://www.gutenberg.org/cache/epub/84/pg84.txt -o corpus/shelley.txt
           cat corpus/austen.txt corpus/carroll.txt corpus/shelley.txt > corpus/source.txt
           test "$(wc -c < corpus/source.txt)" -le 16777216
+          python3 tools/clean_gutenberg_corpus.py corpus/source.txt corpus/cleaned-source.txt
       - name: Audit and split training data
         run: |
           cat > corpus/metadata.json <<'JSON'
@@ -94,7 +95,7 @@ jobs:
             "attribution": "Jane Austen; Lewis Carroll; Mary Wollstonecraft Shelley; Project Gutenberg (gutenberg.org)"
           }
           JSON
-          python3 tools/audit_corpus.py corpus/source.txt --metadata corpus/metadata.json --out-dir build-training/corpus
+          python3 tools/audit_corpus.py corpus/cleaned-source.txt --metadata corpus/metadata.json --out-dir build-training/corpus
       - name: Train model from random initialization
         run: |
           ./build-training/bachi_rnn_train build-training/corpus/train.txt build-training/bachi.bpe build-training/bachi.brnn 512 64 3 build-training/corpus/validation.txt | tee build-training/training-report.txt
