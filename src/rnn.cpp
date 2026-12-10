@@ -100,7 +100,8 @@ bool TinyRnnModel::predict_next(const std::vector<std::size_t>& context,std::vec
  if(context.empty()||context.size()>4096||vocabulary_size_<2||hidden_size_==0)return false;
  const std::size_t h=hidden_size_,v=vocabulary_size_;std::vector<float> state(h,0.0F);
  for(std::size_t id:context){
-  if(id>=v)return false;std::vector<float> next(h);
+  if(id>=v)return false;
+  std::vector<float> next(h);
   for(std::size_t j=0;j<h;++j){double z=hidden_bias_.values()[j]+embeddings_.values()[id*h+j];for(std::size_t k=0;k<h;++k)z+=static_cast<double>(recurrent_weights_.values()[j*h+k])*state[k];if(!std::isfinite(z)||std::fabs(z)>30.0)return false;next[j]=std::tanh(static_cast<float>(z));}
   state.swap(next);
  }
