@@ -89,7 +89,7 @@ bool TinyRnnModel::train_step(const std::vector<std::size_t>& seq,float& loss){
  auto clip=[clip_scale](std::vector<float>& a){for(float& x:a)x*=clip_scale;};
  clip(ge);clip(gr);clip(ghb);clip(go);clip(gob);
  Tensor te,tr,th,tow,tob;
- if(!Tensor::from_data({v,h},ge,te)||!Tensor::from_data({h,h},gr,tr)||!Tensor::from_data({h},ghb,th)||!Tensor::from_data({v,h},go,tow)||!Tensor::from_data({v},gob,tob))return false;
+ if(!Tensor::from_data({v,h},std::move(ge),te)||!Tensor::from_data({h,h},std::move(gr),tr)||!Tensor::from_data({h},std::move(ghb),th)||!Tensor::from_data({v,h},std::move(go),tow)||!Tensor::from_data({v},std::move(gob),tob))return false;
  if(!embedding_optimizer_.step(embeddings_,te)||!recurrent_optimizer_.step(recurrent_weights_,tr)||
     !hidden_bias_optimizer_.step(hidden_bias_,th)||!output_optimizer_.step(output_weights_,tow)||
     !output_bias_optimizer_.step(output_bias_,tob))return false;
