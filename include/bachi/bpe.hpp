@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <string>
 #include <string_view>
+#include <filesystem>
 #include <vector>
 
 namespace bachi::tokenizer {
@@ -27,6 +28,9 @@ public:
 
     std::vector<TokenId> encode(std::string_view input) const;
     bool decode(const std::vector<TokenId>& tokens, std::string& output) const;
+
+    bool save_vocab(const std::filesystem::path& path) const;
+    bool load_vocab(const std::filesystem::path& path);
 
     std::size_t vocabulary_size() const noexcept;
     const std::vector<BpeMerge>& merges() const noexcept;
