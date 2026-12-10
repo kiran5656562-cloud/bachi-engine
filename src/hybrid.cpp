@@ -2,6 +2,7 @@
 #include "bachi/attention.hpp"
 #include "bachi/matrix_state.hpp"
 #include "bachi/positional_encoding.hpp"
+#include <cmath>
 #include <vector>
 namespace bachi::nn {
 bool hybrid_sequence_mixer(const Tensor& query,const Tensor& key,const Tensor& value,
