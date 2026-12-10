@@ -58,8 +58,8 @@ add_executable(bachi_train tools/train_model.cpp src/bpe.cpp src/tokenizer.cpp s
 target_include_directories(bachi_train PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(bachi_train PRIVATE -Wall -Wextra -Wpedantic -Werror)
 
-add_executable(bachi_generate tools/generate_text.cpp)
-target_link_libraries(bachi_generate PRIVATE bachi_engine)
+add_executable(bachi_generate tools/generate_text.cpp src/inference.cpp src/bpe.cpp src/tokenizer.cpp src/trainer.cpp src/loss.cpp src/gradients.cpp src/optimizer.cpp src/tensor.cpp)
+target_include_directories(bachi_generate PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(bachi_generate PRIVATE -Wall -Wextra -Wpedantic -Werror)
 set_target_properties(bachi_generate PROPERTIES BUILD_RPATH "$ORIGIN")
 
