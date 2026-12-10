@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cmath>
 #include <vector>
+#include <utility>
 namespace bachi::training {
 bool softmax_cross_entropy(const Tensor& logits, const std::vector<std::size_t>& labels, float& loss, Tensor& gradient) {
  if (logits.empty() || logits.shape().size()!=2 || logits.shape()[0]!=labels.size() || logits.shape()[1]<2) return false;
