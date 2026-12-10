@@ -29,6 +29,8 @@ bool AdamW::step(Tensor& parameter, const Tensor& gradient) {
         parameter.shape() != gradient.shape() ||
         steps_ == std::numeric_limits<std::size_t>::max()) return false;
 
+    if (steps_ > 0 && (first_moment_.shape() != parameter.shape() ||
+                       second_moment_.shape() != parameter.shape())) return false;
     Tensor first = first_moment_;
     Tensor second = second_moment_;
     if (steps_ == 0) {
