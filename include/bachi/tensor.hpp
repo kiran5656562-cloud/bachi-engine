@@ -33,6 +33,8 @@ private:
 bool add(const Tensor& left, const Tensor& right, Tensor& output);
 bool matmul(const Tensor& left, const Tensor& right, Tensor& output);
 bool relu(const Tensor& input, Tensor& output);
+bool gelu(const Tensor& input, Tensor& output);
+bool silu(const Tensor& input, Tensor& output);
 bool softmax_last_axis(const Tensor& input, Tensor& output);
 
 } // namespace bachi::nn
