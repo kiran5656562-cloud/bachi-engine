@@ -90,11 +90,10 @@ bool TinyRnnModel::train_step(const std::vector<std::size_t>& seq,float& loss){
  clip(ge);clip(gr);clip(ghb);clip(go);clip(gob);
  Tensor te,tr,th,tow,tob;
  if(!Tensor::from_data({v,h},ge,te)||!Tensor::from_data({h,h},gr,tr)||!Tensor::from_data({h},ghb,th)||!Tensor::from_data({v,h},go,tow)||!Tensor::from_data({v},gob,tob))return false;
- TinyRnnModel candidate=*this;
- if(!candidate.embedding_optimizer_.step(candidate.embeddings_,te)||!candidate.recurrent_optimizer_.step(candidate.recurrent_weights_,tr)||
-    !candidate.hidden_bias_optimizer_.step(candidate.hidden_bias_,th)||!candidate.output_optimizer_.step(candidate.output_weights_,tow)||
-    !candidate.output_bias_optimizer_.step(candidate.output_bias_,tob))return false;
- ++candidate.training_steps_;*this=std::move(candidate);loss=static_cast<float>(mean);return true;
+ if(!embedding_optimizer_.step(embeddings_,te)||!recurrent_optimizer_.step(recurrent_weights_,tr)||
+    !hidden_bias_optimizer_.step(hidden_bias_,th)||!output_optimizer_.step(output_weights_,tow)||
+    !output_bias_optimizer_.step(output_bias_,tob))return false;
+ ++training_steps_;loss=static_cast<float>(mean);return true;
 }
 bool TinyRnnModel::predict_next(const std::vector<std::size_t>& context,std::vector<float>& logits)const{
  if(context.empty()||context.size()>4096||vocabulary_size_<2||hidden_size_==0)return false;
