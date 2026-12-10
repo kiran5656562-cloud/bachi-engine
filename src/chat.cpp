@@ -12,7 +12,7 @@ bool ChatSession::set_system_prompt(const std::string& prompt) {
 }
 bool ChatSession::send(const std::string& message,const ChatConfig& config,std::string& reply) {
  if(!ready_||message.empty()||message.size()>4096||config.max_history_turns==0||config.max_history_turns>64||config.max_transcript_chars<256||config.max_transcript_chars>48000)return false;
- std::vector<Turn> candidate=turns_;
+ if(auto character_reply=personality::answer(message,study_question_count_)) {\n  reply=*character_reply;\n  turns_.push_back({message,reply});\n  if(turns_.size()>config.max_history_turns)turns_.erase(turns_.begin());\n  return true;\n }\n std::vector<Turn> candidate=turns_;
  while(candidate.size()>=config.max_history_turns)candidate.erase(candidate.begin());
  candidate.push_back({message,{}});
  auto build=[&]() {
@@ -30,7 +30,7 @@ bool ChatSession::send(const std::string& message,const ChatConfig& config,std::
  if(generated.empty())return false;
  candidate.back().assistant=generated;turns_=std::move(candidate);reply.swap(generated);return true;
 }
-void ChatSession::reset(){turns_.clear();}
+void ChatSession::reset(){turns_.clear();study_question_count_=0;}
 const std::vector<Turn>& ChatSession::history()const noexcept{return turns_;}
 bool ChatSession::ready()const noexcept{return ready_;}
 }
