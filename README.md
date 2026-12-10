@@ -28,3 +28,12 @@ The CLI trains a BPE tokenizer from the supplied corpus, then trains a randomly 
 
 ## Important limitations
 The integrated M4 mixer is a correctness-first forward reference. Its projections and recurrence gates are supplied by the caller; full automatic differentiation through the hybrid transformer, multi-layer language-model stack, dataset pipeline, and evaluation are not implemented. TinyBigramModel predicts from only the current token, so it is a training proof-of-concept, not a capable conversational assistant. A useful offline assistant requires a much larger properly licensed corpus, more training compute, full-context architecture training, and device profiling.
+
+
+## Generate text with the M6 CPU runtime
+
+After training a local model and matching tokenizer, run:
+
+    bachi_generate tokenizer.bpe model.bmdl "Your prompt" 64 0.8 12345
+
+The runtime supports greedy decoding (temperature 0), temperature sampling, top-k/top-p filtering, repetition penalty, and deterministic seeds. The current checkpoint is still a tiny bigram baseline that predicts from the latest token only; it is not yet the M4 hybrid model.
