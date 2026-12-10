@@ -1,6 +1,7 @@
 #include "bachi/matrix_state.hpp"
 
 #include <cmath>
+#include <utility>
 #include <vector>
 
 namespace bachi::nn {
@@ -24,7 +25,8 @@ bool gated_matrix_state_recurrence(
         beta.shape()[0] != sequence ||
         initial_state.shape()[0] != key_dim ||
         initial_state.shape()[1] != value_dim ||
-        key_dim > Tensor::kMaxElements / value_dim) return false;
+        key_dim > Tensor::kMaxElements / value_dim ||
+        sequence > Tensor::kMaxElements / value_dim) return false;
 
     std::vector<double> state(initial_state.size());
     for (std::size_t i = 0; i < state.size(); ++i)
