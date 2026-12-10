@@ -1,0 +1,7 @@
+build/
+build-android/
+.cache/
+*.o
+*.so
+*.a
+.DS_Store
