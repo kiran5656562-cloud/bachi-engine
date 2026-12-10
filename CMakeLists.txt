@@ -9,7 +9,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 option(BACHI_BUILD_CLI "Build Bachi Engine CLI executable" ON)
 option(BACHI_BUILD_TESTS "Build Bachi Engine unit tests" ON)
 
-add_library(bachi_engine SHARED src/bachi_engine.cpp src/tokenizer.cpp src/bpe.cpp src/tensor.cpp)
+add_library(bachi_engine SHARED src/bachi_engine.cpp src/tokenizer.cpp src/bpe.cpp src/tensor.cpp src/layers.cpp)
 
 target_include_directories(bachi_engine PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -58,4 +58,9 @@ if(BACHI_BUILD_TESTS)
     target_include_directories(bachi_tensor_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
     target_compile_options(bachi_tensor_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
     add_test(NAME bachi_tensor_tests COMMAND bachi_tensor_tests)
+
+    add_executable(bachi_layer_tests tests/test_layers.cpp src/layers.cpp src/tensor.cpp)
+    target_include_directories(bachi_layer_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_compile_options(bachi_layer_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    add_test(NAME bachi_layer_tests COMMAND bachi_layer_tests)
 endif()
