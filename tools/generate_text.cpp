@@ -8,7 +8,7 @@ bool parse_float(std::string_view s,float& v){auto r=std::from_chars(s.data(),s.
 }
 int main(int argc,char** argv){
  if(argc<4||argc>7){std::cerr<<"Usage: bachi_generate <tokenizer.bpe> <model.bmdl> <prompt> [new_tokens=64] [temperature=0.8] [seed=12345]\n";return 2;}
- bachi::inference::GenerationConfig c;if((argc>4&&!parse_size(argv[4],c.max_new_tokens))||(argc>5&&!parse_float(argv[5],c.temperature))||(argc>6&&!parse_size(argv[6],reinterpret_cast<std::size_t&>(c.seed)))){std::cerr<<"Invalid generation settings.\n";return 2;}
+ bachi::inference::GenerationConfig c;std::size_t seed=static_cast<std::size_t>(c.seed);if((argc>4&&!parse_size(argv[4],c.max_new_tokens))||(argc>5&&!parse_float(argv[5],c.temperature))||(argc>6&&!parse_size(argv[6],seed))){std::cerr<<"Invalid generation settings.\n";return 2;}c.seed=static_cast<std::uint64_t>(seed);
  bachi::inference::InferenceEngine engine;if(!engine.load(argv[1],argv[2])){std::cerr<<"Could not load tokenizer/model pair (format or vocabulary mismatch).\n";return 1;}
  std::string output;if(!engine.generate(argv[3],c,output)){std::cerr<<"Generation failed (check prompt and settings).\n";return 1;}std::cout<<output<<"\n";return 0;
 }
