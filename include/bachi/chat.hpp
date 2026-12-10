@@ -1,6 +1,7 @@
 #ifndef BACHI_CHAT_HPP
 #define BACHI_CHAT_HPP
 #include "bachi/inference.hpp"
+#include "bachi/personality.hpp"
 #include <cstddef>
 #include <filesystem>
 #include <string>
@@ -21,6 +22,7 @@ private:
  std::string system_prompt_="You are Bachi, a helpful conversational assistant. Be clear, accurate, and friendly. If you do not know something, say so.";
  std::vector<Turn> turns_;
  bool ready_=false;
+ std::size_t study_question_count_=0;
 };
 }
 #endif
