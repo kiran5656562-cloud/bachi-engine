@@ -23,7 +23,7 @@ int main(int argc, char** argv) {
     }
     std::size_t vocab = 512, hidden = 32, epochs = 3;
     if ((argc > 4 && !number(argv[4], vocab, 8192)) ||
-        (argc > 5 && !number(argv[5], hidden, 256)) ||
+        (argc > 5 && !number(argv[5], hidden, 4096)) ||
         (argc > 6 && !number(argv[6], epochs, 100)) || vocab < 256) return 2;
 
     std::ifstream in(argv[1], std::ios::binary | std::ios::ate);
