@@ -24,6 +24,7 @@ add_library(bachi_engine SHARED
     src/loss.cpp
     src/gradients.cpp
     src/trainer.cpp
+    src/hybrid.cpp
 )
 
 target_include_directories(bachi_engine PUBLIC
@@ -82,4 +83,5 @@ if(BACHI_BUILD_TESTS)
     bachi_add_test(bachi_loss_tests tests/test_loss.cpp src/loss.cpp src/tensor.cpp)
     bachi_add_test(bachi_gradient_tests tests/test_gradients.cpp src/gradients.cpp src/tensor.cpp)
     bachi_add_test(bachi_trainer_tests tests/test_trainer.cpp src/trainer.cpp src/loss.cpp src/gradients.cpp src/optimizer.cpp src/tensor.cpp)
+    bachi_add_test(bachi_hybrid_tests tests/test_hybrid.cpp src/hybrid.cpp src/attention.cpp src/matrix_state.cpp src/positional_encoding.cpp src/tensor.cpp)
 endif()
