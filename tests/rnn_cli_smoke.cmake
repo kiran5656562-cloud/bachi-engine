@@ -3,10 +3,10 @@ if(NOT DEFINED TRAINER OR NOT DEFINED GENERATOR OR NOT DEFINED WORK_DIR)
 endif()
 file(REMOVE_RECURSE "${WORK_DIR}")
 file(MAKE_DIRECTORY "${WORK_DIR}")
-file(WRITE "${WORK_DIR}/corpus.txt" "alpha beta gamma alpha beta gamma. Bachi learns a sequence. alpha beta gamma.\\n")
-file(WRITE "${WORK_DIR}/validation.txt" "beta gamma alpha. A held-out sequence tests generalization.\\n")
+file(WRITE "${WORK_DIR}/corpus.txt" "alpha beta gamma alpha beta gamma. Bachi learns a sequence. alpha beta gamma.\n")
+file(WRITE "${WORK_DIR}/validation.txt" "beta gamma alpha. A held-out sequence tests generalization.\n")
 execute_process(
-    COMMAND "${TRAINER}" "${WORK_DIR}/corpus.txt" "${WORK_DIR}/tokenizer.bpe" "${WORK_DIR}/model.brnn" 300 8 1
+    COMMAND "${TRAINER}" "${WORK_DIR}/corpus.txt" "${WORK_DIR}/tokenizer.bpe" "${WORK_DIR}/model.brnn" 300 8 1 "${WORK_DIR}/validation.txt"
     RESULT_VARIABLE train_result
     OUTPUT_VARIABLE train_output
     ERROR_VARIABLE train_error
