@@ -27,6 +27,7 @@ add_library(bachi_engine SHARED
     src/hybrid.cpp
     src/inference.cpp
     src/chat.cpp
+    src/personality.cpp
 )
 
 target_include_directories(bachi_engine PUBLIC
@@ -92,7 +93,8 @@ if(BACHI_BUILD_TESTS)
     bachi_add_test(bachi_trainer_tests tests/test_trainer.cpp src/trainer.cpp src/loss.cpp src/gradients.cpp src/optimizer.cpp src/tensor.cpp)
     bachi_add_test(bachi_hybrid_tests tests/test_hybrid.cpp src/hybrid.cpp src/attention.cpp src/matrix_state.cpp src/positional_encoding.cpp src/tensor.cpp)
     bachi_add_test(bachi_inference_tests tests/test_inference.cpp src/inference.cpp src/bpe.cpp src/tokenizer.cpp src/trainer.cpp src/loss.cpp src/gradients.cpp src/optimizer.cpp src/tensor.cpp)
-    bachi_add_test(bachi_personality_tests tests/test_personality.cpp src/personality.cpp)\n    bachi_add_test(bachi_chat_tests tests/test_chat.cpp src/chat.cpp src/personality.cpp src/inference.cpp src/bpe.cpp src/tokenizer.cpp src/trainer.cpp src/loss.cpp src/gradients.cpp src/optimizer.cpp src/tensor.cpp)
+    bachi_add_test(bachi_personality_tests tests/test_personality.cpp src/personality.cpp)
+    bachi_add_test(bachi_chat_tests tests/test_chat.cpp src/chat.cpp src/personality.cpp src/inference.cpp src/bpe.cpp src/tokenizer.cpp src/trainer.cpp src/loss.cpp src/gradients.cpp src/optimizer.cpp src/tensor.cpp)
     add_test(NAME bachi_train_cli_smoke
         COMMAND ${CMAKE_COMMAND}
             -DTRAINER=$<TARGET_FILE:bachi_train>
