@@ -49,6 +49,19 @@ bool Tensor::from_data(const std::vector<std::size_t>& shape,
     return true;
 }
 
+bool Tensor::from_data(const std::vector<std::size_t>& shape,
+                       std::vector<float>&& values,
+                       Tensor& output) {
+    std::size_t count = 0;
+    if (!checked_element_count(shape, count) || values.size() != count ||
+        !all_finite(values)) return false;
+    Tensor candidate;
+    candidate.shape_ = shape;
+    candidate.values_ = std::move(values);
+    output = std::move(candidate);
+    return true;
+}
+
 const std::vector<std::size_t>& Tensor::shape() const noexcept { return shape_; }
 const std::vector<float>& Tensor::values() const noexcept { return values_; }
 std::vector<float>& Tensor::mutable_values() noexcept { return values_; }
