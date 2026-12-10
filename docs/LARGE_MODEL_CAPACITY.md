@@ -1,4 +1,4 @@
-# Large RNN checkpoint capacity
+# RNN checkpoint capacity\n\nThe RNN implementation accepts hidden dimensions up to 4096 and the checkpoint container limit is 384 MiB. Capacity is not evidence that a model has been trained or that it can generate useful conversation.\n\nSee [100MB_MODEL_TARGET.md](100MB_MODEL_TARGET.md) for the current 100 MB target, exact sizing profile, compute warning, and training requirements.\n
 
 The RNN implementation now accepts hidden dimensions up to 4096 and tensor allocations up to 67,108,864 float32 elements. The checkpoint container limit is 384 MiB.
 
