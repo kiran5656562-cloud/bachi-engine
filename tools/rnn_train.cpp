@@ -119,10 +119,10 @@ int main(int argc, char** argv) {
     if (!validation_ids.empty()) {
         double validation_loss = 0.0;
         if (!evaluate(model, validation_ids, validation_loss)) {
-            std::cerr << "Initial validation evaluation failed.\\n";
+            std::cerr << "Initial validation evaluation failed.\n";
             return 1;
         }
-        std::cout << "initial validation loss " << validation_loss << "\\n";
+        std::cout << "initial validation loss " << validation_loss << "\n";
     }
     for (std::size_t e = 0; e < epochs; ++e) {
         double sum = 0.0;
@@ -142,8 +142,17 @@ int main(int argc, char** argv) {
             if (end == ids.size()) break;
             start = end - 1;
         }
-        std::cout << "epoch " << (e + 1) << " loss " << sum / static_cast<double>(steps)
-                  << " steps " << steps << "\n";
+        std::cout << "epoch " << (e + 1) << " train_loss " << sum / static_cast<double>(steps)
+                  << " steps " << steps;
+        if (!validation_ids.empty()) {
+            double validation_loss = 0.0;
+            if (!evaluate(model, validation_ids, validation_loss)) {
+                std::cerr << "\nValidation evaluation failed at epoch " << (e + 1) << ".\n";
+                return 1;
+            }
+            std::cout << " validation_loss " << validation_loss;
+        }
+        std::cout << "\n";
     }
     if (!model.save_weights(argv[3])) { std::cerr << "Could not save RNN checkpoint.\n"; return 1; }
     std::cout << "RNN checkpoint saved; updates=" << model.training_steps() << "\n";
