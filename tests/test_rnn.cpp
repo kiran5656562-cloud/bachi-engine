@@ -11,7 +11,11 @@ int main(){
  if(!(loss<first)){std::fprintf(stderr,"RNN loss did not fall: %f -> %f\n",first,loss);return 3;}
  std::vector<float> a;if(!m.predict_next({1,2,3,1,2},a)||a.size()!=8)return 4;
  const auto path=std::filesystem::temp_directory_path()/"bachi-rnn-test.brnn";
- if(!m.save_weights(path))return 5;TinyRnnModel restored;if(!restored.load_weights(path))return 6;
+ if(!m.save_weights(path)) return 5;
+ TinyRnnModel restored;
+ if(!restored.load_weights(path)) return 6;
  std::vector<float> b;if(!restored.predict_next({1,2,3,1,2},b)||a!=b)return 7;
- std::filesystem::remove(path);std::puts("ALL BACHI RNN TESTS PASSED.");return 0;
+ std::filesystem::remove(path);
+ std::puts("ALL BACHI RNN TESTS PASSED.");
+ return 0;
 }
