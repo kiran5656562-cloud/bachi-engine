@@ -108,4 +108,10 @@ if(BACHI_BUILD_TESTS)
             -DTRAINER=$<TARGET_FILE:bachi_train>
             -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/bachi-train-smoke
             -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/train_cli_smoke.cmake)
+    add_test(NAME bachi_rnn_cli_smoke
+        COMMAND ${CMAKE_COMMAND}
+            -DTRAINER=$<TARGET_FILE:bachi_rnn_train>
+            -DGENERATOR=$<TARGET_FILE:bachi_rnn_generate>
+            -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/bachi-rnn-smoke
+            -P ${CMAKE_CURRENT_SOURCE_DIR}/tests/rnn_cli_smoke.cmake)
 endif()
