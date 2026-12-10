@@ -6,6 +6,7 @@ on:
     paths:
       - "tools/transformer_train.py"
       - "tests/test_transformer_prototype.py"
+      - "tests/test_transformer_train_smoke.py"
       - "tools/prepare_transformer_data.py"
       - "tools/transformer_generate.py"
       - "tools/transformer_export.py"
