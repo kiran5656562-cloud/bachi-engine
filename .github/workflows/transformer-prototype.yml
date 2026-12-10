@@ -41,8 +41,10 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Install CPU PyTorch and NumPy
-        run: python -m pip install --no-cache-dir numpy torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Install NumPy
+        run: python -m pip install --no-cache-dir numpy
+      - name: Install CPU PyTorch
+        run: python -m pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
       - name: Compile trainer and tests
         run: python -m py_compile tools/transformer_train.py tools/prepare_transformer_data.py tools/transformer_generate.py tools/transformer_export.py tests/test_transformer_prototype.py tests/test_prepare_transformer_data.py tests/test_transformer_generate.py tests/test_transformer_export.py tests/test_transformer_train_smoke.py
       - name: Verify BPE document split and encoding
