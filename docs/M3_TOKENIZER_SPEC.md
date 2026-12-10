@@ -1,6 +1,6 @@
 # Bachi AI — M3 Tokenizer Design Specification
 
-Status: **M3.3 implementation committed — byte fallback, UTF-8 validation, deterministic BPE training, encode/decode, and versioned checksummed vocabulary save/load added. CI verification pending. M2 device acceptance confirmed by user on 2026-12-11.**
+Status: **M3.4 implementation committed — includes M3.3 versioned vocabulary persistence and a standalone corpus-to-.bpe training tool. CI verification pending.**
 
 This document defines the first tokenizer for Bachi AI. M3.1–M3.3 add tokenizer code, tests, and a versioned `.bpe` vocabulary format; they do not add model weights or an inference implementation.
 
