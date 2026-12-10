@@ -39,6 +39,43 @@ int main() {
         return 1;
     }
 
-    std::puts("ALL BACHI M4.5 ATTENTION TESTS PASSED.");
+    Tensor mhq, mhk, mhv;
+    if (!Tensor::from_data({2,2,1},{0,0,0,0},mhq) ||
+        !Tensor::from_data({2,2,1},{0,0,0,0},mhk) ||
+        !Tensor::from_data({2,2,1},{1,3,5,7},mhv) ||
+        !bachi::nn::multi_head_attention(mhq,mhk,mhv,output,true) ||
+        output.shape()!=std::vector<std::size_t>({2,2,1}) ||
+        !near(output.values()[0],1) || !near(output.values()[1],3) ||
+        !near(output.values()[2],3) || !near(output.values()[3],5)) {
+        std::fprintf(stderr,"FAIL: multi-head attention\n");
+        return 1;
+    }
+
+    Tensor gq, gk, gv;
+    if (!Tensor::from_data({2,2,1},{0,0,0,0},gq) ||
+        !Tensor::from_data({2,1,1},{0,0},gk) ||
+        !Tensor::from_data({2,1,1},{2,4},gv) ||
+        !bachi::nn::grouped_query_attention(gq,gk,gv,output,true) ||
+        output.shape()!=std::vector<std::size_t>({2,2,1}) ||
+        !near(output.values()[0],2) || !near(output.values()[1],2) ||
+        !near(output.values()[2],3) || !near(output.values()[3],3)) {
+        std::fprintf(stderr,"FAIL: grouped-query attention\n");
+        return 1;
+    }
+
+    if (!bachi::nn::grouped_query_attention(gq,gk,gv,output,true,1) ||
+        !near(output.values()[2],4) || !near(output.values()[3],4)) {
+        std::fprintf(stderr,"FAIL: sliding-window grouped-query attention\n");
+        return 1;
+    }
+
+    Tensor bad_heads;
+    if (!Tensor::from_data({2,3,1},{0,0,0,0,0,0},bad_heads) ||
+        bachi::nn::grouped_query_attention(bad_heads,gk,gv,output,true)) {
+        std::fprintf(stderr,"FAIL: invalid query/KV head ratio accepted\n");
+        return 1;
+    }
+
+    std::puts("ALL BACHI M4.5/M4.7/M4.9 ATTENTION TESTS PASSED.");
     return 0;
 }
