@@ -72,19 +72,19 @@ int main(int argc, char** argv) {
     std::vector<std::size_t> validation_ids;
     if (argc > 7) {
         std::ifstream validation_in(argv[7], std::ios::binary | std::ios::ate);
-        if (!validation_in) { std::cerr << "Could not open validation corpus.\\n"; return 1; }
+        if (!validation_in) { std::cerr << "Could not open validation corpus.\n"; return 1; }
         const auto validation_size = validation_in.tellg();
         if (validation_size <= 0 || validation_size > 16 * 1024 * 1024) {
-            std::cerr << "Validation corpus must be between 1 byte and 16 MiB.\\n";
+            std::cerr << "Validation corpus must be between 1 byte and 16 MiB.\n";
             return 1;
         }
-        std::string validation_text(static_cast<std::size_t>(validation_size), '\\0');
+        std::string validation_text(static_cast<std::size_t>(validation_size), '\0');
         validation_in.seekg(0);
         validation_in.read(validation_text.data(), validation_size);
-        if (!validation_in) { std::cerr << "Could not read validation corpus.\\n"; return 1; }
+        if (!validation_in) { std::cerr << "Could not read validation corpus.\n"; return 1; }
         validation_ids = tok.encode(validation_text);
         if (validation_ids.size() < 2) {
-            std::cerr << "Validation corpus produced fewer than two tokens.\\n";
+            std::cerr << "Validation corpus produced fewer than two tokens.\n";
             return 1;
         }
     }
