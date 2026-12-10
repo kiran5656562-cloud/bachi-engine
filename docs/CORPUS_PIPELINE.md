@@ -46,12 +46,20 @@ The split is deterministic for a given source. Do not train on
 `validation.txt`; keep it untouched for future evaluation. The word counts are
 rough corpus statistics, not a measure of language quality.
 
-## 3. Train only on the training split
+## 3. Train with held-out validation
 
-Build `bachi_rnn_train` and pass `build/corpus/train.txt` as its corpus input.
-Keep the validation file and manifest with the experiment. The current RNN trainer
-reports training loss only; it does **not yet calculate held-out validation loss**.
-Do not describe training loss as evidence of generalization.
+Build `bachi_rnn_train` and pass both the training and validation files:
+
+```sh
+bachi_rnn_train build/corpus/train.txt tokenizer.bpe model.brnn 512 32 3 build/corpus/validation.txt
+```
+
+The optional final argument enables held-out next-token cross-entropy reporting
+before training and after every epoch. The tokenizer is trained only on the
+training split; validation text is encoded for evaluation and never used for
+gradient updates. Compare train and validation loss. Falling training loss
+alongside rising validation loss is a warning for overfitting. Keep the
+validation file and manifest with every experiment.
 
 ## Current limitations
 
