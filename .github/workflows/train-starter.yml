@@ -8,6 +8,7 @@ on:
       - ".github/workflows/train-starter.yml"
       - "tools/rnn_train.cpp"
       - "tools/audit_corpus.py"
+      - "tools/clean_gutenberg_corpus.py"
       - "tests/rnn_cli_smoke.cmake"
 
 permissions:
@@ -35,6 +36,7 @@ jobs:
           curl --fail --location --retry 3 https://www.gutenberg.org/cache/epub/84/pg84.txt -o corpus/shelley.txt
           cat corpus/austen.txt corpus/carroll.txt corpus/shelley.txt > corpus/source.txt
           test "$(wc -c < corpus/source.txt)" -le 16777216
+          python3 tools/clean_gutenberg_corpus.py corpus/source.txt corpus/cleaned-source.txt
 
       - name: Record source metadata
         run: |
@@ -48,7 +50,7 @@ jobs:
           JSON
 
       - name: Audit and split corpus
-        run: python3 tools/audit_corpus.py corpus/source.txt --metadata corpus/metadata.json --out-dir build/corpus
+        run: python3 tools/audit_corpus.py corpus/cleaned-source.txt --metadata corpus/metadata.json --out-dir build/corpus
 
       - name: Train Bachi RNN from random initialization
         run: |
