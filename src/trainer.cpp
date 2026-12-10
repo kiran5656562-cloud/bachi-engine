@@ -3,6 +3,8 @@
 #include "bachi/loss.hpp"
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
+#include <system_error>
 #include <cstring>
 #include <fstream>
 #include <limits>
