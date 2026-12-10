@@ -11,16 +11,16 @@
 #include <vector>
 
 static bool evaluate(const bachi::training::TinyRnnModel& model,
-                     const std::vector<std::size_t>& ids, double& mean_loss) {
+                     const std::vector<std::uint32_t>& ids, double& mean_loss) {
     if (ids.size() < 2) return false;
     double total = 0.0;
     std::size_t count = 0;
     std::vector<float> logits;
     for (std::size_t target = 1; target < ids.size(); ++target) {
         const std::size_t begin = target > 64 ? target - 64 : 0;
-        std::vector<std::size_t> context(
-            ids.begin() + static_cast<std::ptrdiff_t>(begin),
-            ids.begin() + static_cast<std::ptrdiff_t>(target));
+        std::vector<std::size_t> context;
+        context.reserve(target - begin);
+        for (std::size_t i = begin; i < target; ++i) context.push_back(ids[i]);
         if (!model.predict_next(context, logits) || ids[target] >= logits.size()) return false;
         const float maximum = *std::max_element(logits.begin(), logits.end());
         double denominator = 0.0;
@@ -69,7 +69,7 @@ int main(int argc, char** argv) {
     const auto ids = tok.encode(corpus);
     if (ids.size() < 2) { std::cerr << "Corpus produced fewer than two tokens.\n"; return 1; }
 
-    std::vector<std::size_t> validation_ids;
+    std::vector<std::uint32_t> validation_ids;
     if (argc > 7) {
         std::ifstream validation_in(argv[7], std::ios::binary | std::ios::ate);
         if (!validation_in) { std::cerr << "Could not open validation corpus.\n"; return 1; }
