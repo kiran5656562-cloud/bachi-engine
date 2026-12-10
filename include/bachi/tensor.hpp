@@ -18,6 +18,9 @@ public:
     static bool from_data(const std::vector<std::size_t>& shape,
                           const std::vector<float>& values,
                           Tensor& output);
+    static bool from_data(const std::vector<std::size_t>& shape,
+                          std::vector<float>&& values,
+                          Tensor& output);
 
     const std::vector<std::size_t>& shape() const noexcept;
     const std::vector<float>& values() const noexcept;
