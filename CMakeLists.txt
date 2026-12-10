@@ -25,6 +25,7 @@ add_library(bachi_engine SHARED
     src/gradients.cpp
     src/trainer.cpp
     src/hybrid.cpp
+    src/inference.cpp
 )
 
 target_include_directories(bachi_engine PUBLIC
@@ -57,6 +58,11 @@ add_executable(bachi_train tools/train_model.cpp src/bpe.cpp src/tokenizer.cpp s
 target_include_directories(bachi_train PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(bachi_train PRIVATE -Wall -Wextra -Wpedantic -Werror)
 
+add_executable(bachi_generate tools/generate_text.cpp)
+target_link_libraries(bachi_generate PRIVATE bachi_engine)
+target_compile_options(bachi_generate PRIVATE -Wall -Wextra -Wpedantic -Werror)
+set_target_properties(bachi_generate PROPERTIES BUILD_RPATH "$ORIGIN")
+
 if(BACHI_BUILD_TESTS)
     enable_testing()
 
@@ -84,6 +90,7 @@ if(BACHI_BUILD_TESTS)
     bachi_add_test(bachi_gradient_tests tests/test_gradients.cpp src/gradients.cpp src/tensor.cpp)
     bachi_add_test(bachi_trainer_tests tests/test_trainer.cpp src/trainer.cpp src/loss.cpp src/gradients.cpp src/optimizer.cpp src/tensor.cpp)
     bachi_add_test(bachi_hybrid_tests tests/test_hybrid.cpp src/hybrid.cpp src/attention.cpp src/matrix_state.cpp src/positional_encoding.cpp src/tensor.cpp)
+    bachi_add_test(bachi_inference_tests tests/test_inference.cpp src/inference.cpp src/bpe.cpp src/tokenizer.cpp src/trainer.cpp src/loss.cpp src/gradients.cpp src/optimizer.cpp src/tensor.cpp)
     add_test(NAME bachi_train_cli_smoke
         COMMAND ${CMAKE_COMMAND}
             -DTRAINER=$<TARGET_FILE:bachi_train>
