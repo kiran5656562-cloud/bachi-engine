@@ -1,8 +1,8 @@
 # Bachi AI — M3 Tokenizer Design Specification
 
-Status: **M3.1 implemented — byte fallback and UTF-8 validation added; BPE training, merges, and vocabulary serialization remain pending. M2 device acceptance confirmed by user on 2026-12-11.**
+Status: **M3.2 implemented — byte fallback, UTF-8 validation, deterministic BPE training and in-memory encode/decode added. Vocabulary serialization remains pending. M2 device acceptance confirmed by user on 2026-12-11.**
 
-This document defines the first tokenizer for Bachi AI. It does not add tokenizer code, model weights, training data, or an inference implementation.
+This document defines the first tokenizer for Bachi AI. M3.1 and M3.2 add tokenizer code and tests; they do not add model weights or an inference implementation.
 
 ## 1. Decision
 
@@ -70,7 +70,7 @@ Runtime requirements:
 - Caller-controlled limits and predictable memory use.
 - Thread-safe read-only encoding/decoding after a vocabulary is loaded.
 
-The exact public C ABI additions must be reviewed against include/bachi/bachi_api.h before coding.
+The initial BPE API is a C++ interface in `include/bachi/bpe.hpp`; public C ABI additions remain deferred until the serialization and ownership model are stable.
 
 ## 6. Vocabulary file format
 
@@ -129,4 +129,4 @@ Do not begin M3 implementation until M2 has:
 - Offline smoke test in Airplane Mode.
 - Verified runtime diagnostics and JNI ping on-device.
 
-After M2 acceptance, implement M3 in small reviewable commits: format/constants, byte fallback and round-trip, BPE encode/decode, trainer, serialization, then Android ARM64 verification.
+After M2 acceptance, implement M3 in small reviewable commits: byte fallback and round-trip (done), BPE trainer and in-memory encode/decode (done), serialization (pending), then Android ARM64 verification (re-run with each change).
