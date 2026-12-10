@@ -179,7 +179,7 @@ def main() -> int:
             vtotal, vcount = 0.0, 0
             for x, y in batches(valid, args.context, args.batch_size, device):
                 vtotal += float(nn.functional.cross_entropy(
-                    model(x).reshape(-1, args.vocab), y.reshape(-1, args.vocab) if False else y.reshape(-1)))
+                    model(x).reshape(-1, args.vocab), y.reshape(-1)))
                 vcount += 1
         report = {"epoch": epoch + 1, "step": step,
                   "train_loss": total / max(count, 1),
