@@ -51,6 +51,7 @@ bool Tensor::from_data(const std::vector<std::size_t>& shape,
 
 const std::vector<std::size_t>& Tensor::shape() const noexcept { return shape_; }
 const std::vector<float>& Tensor::values() const noexcept { return values_; }
+std::vector<float>& Tensor::mutable_values() noexcept { return values_; }
 std::size_t Tensor::size() const noexcept { return values_.size(); }
 bool Tensor::empty() const noexcept { return values_.empty(); }
 
