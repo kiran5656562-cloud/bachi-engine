@@ -19,10 +19,10 @@ std::uint32_t crc32(const std::string& s){std::uint32_t c=0xffffffffU;for(unsign
 void putfloat(std::string& s,float f){std::uint32_t b=0;std::memcpy(&b,&f,4);put32(s,b);}
 bool getfloat(const std::string& s,std::size_t& p,float& f){std::uint32_t b=0;if(!get32(s,p,b))return false;std::memcpy(&f,&b,4);return std::isfinite(f);}
 bool make_optimizer(AdamW& o,float decay){return AdamW::create(0.002F,0.9F,0.999F,1.0e-8F,decay,o);}
-constexpr std::size_t kMaxBytes=64U*1024U*1024U;
+constexpr std::size_t kMaxBytes=384U*1024U*1024U;
 }
 bool TinyRnnModel::create(std::size_t vocab,std::size_t hidden,std::uint64_t seed,TinyRnnModel& output){
- if(vocab<2||vocab>8192||hidden==0||hidden>512||vocab>Tensor::kMaxElements/hidden||hidden>Tensor::kMaxElements/hidden)return false;
+ if(vocab<2||vocab>8192||hidden==0||hidden>4096||vocab>Tensor::kMaxElements/hidden||hidden>Tensor::kMaxElements/hidden)return false;
  if(seed==0)seed=0x9e3779b97f4a7c15ULL;
  const float scale=1.0F/std::sqrt(static_cast<float>(hidden));
  std::vector<float> e(vocab*hidden),r(hidden*hidden),hb(hidden,0.0F),ow(vocab*hidden),ob(vocab,0.0F);
@@ -124,7 +124,7 @@ bool TinyRnnModel::load_weights(const std::filesystem::path& path){
  std::string d(static_cast<std::size_t>(n),'\0');f.seekg(0);f.read(d.data(),n);
  if(!f||d.compare(0,8,std::string("BCHRNN1\0",8))!=0)return false;
  std::size_t p=8;std::uint32_t ver=0,crc=0;std::uint64_t v=0,h=0;
- if(!get32(d,p,ver)||!get64(d,p,v)||!get64(d,p,h)||ver!=1||v<2||v>8192||h==0||h>512||v>Tensor::kMaxElements/h||h>Tensor::kMaxElements/h)return false;
+ if(!get32(d,p,ver)||!get64(d,p,v)||!get64(d,p,h)||ver!=1||v<2||v>8192||h==0||h>4096||v>Tensor::kMaxElements/h||h>Tensor::kMaxElements/h)return false;
  const std::uint64_t count=2*v*h+h*h+h+v,expected=8+4+8+8+count*4+4;if(expected!=d.size())return false;
  std::size_t cp=d.size()-4,crp=cp;if(!get32(d,crp,crc)||crc!=crc32(d.substr(0,cp)))return false;
  auto readvec=[&](std::size_t count,std::vector<float>& a){a.resize(count);for(float& x:a)if(!getfloat(d,p,x))return false;return true;};
