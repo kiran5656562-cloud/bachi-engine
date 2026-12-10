@@ -1,0 +1,35 @@
+name: Bachi Transformer prototype CI
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - "tools/transformer_train.py"
+      - "tests/test_transformer_prototype.py"
+      - ".github/workflows/transformer-prototype.yml"
+  pull_request:
+    branches: [ main ]
+    paths:
+      - "tools/transformer_train.py"
+      - "tests/test_transformer_prototype.py"
+      - ".github/workflows/transformer-prototype.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  architecture-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install CPU PyTorch
+        run: python -m pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Compile trainer
+        run: python -m py_compile tools/transformer_train.py tests/test_transformer_prototype.py
+      - name: Verify 100 MB architecture and causal behavior
+        run: python tests/test_transformer_prototype.py
