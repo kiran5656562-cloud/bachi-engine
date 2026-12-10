@@ -22,7 +22,8 @@ bool choose_token(std::vector<float>& logits,const std::vector<std::size_t>& his
  if(c.top_k!=0&&order.size()>c.top_k)order.resize(c.top_k);
  const float maximum=logits[order.front()];std::vector<double> p(order.size());double total=0.0;
  for(std::size_t i=0;i<order.size();++i){p[i]=std::exp(static_cast<double>(logits[order[i]]-maximum));total+=p[i];}
- if(!std::isfinite(total)||total<=0.0)return false;for(double& x:p)x/=total;
+ if(!std::isfinite(total)||total<=0.0)return false;
+ for(double& x:p)x/=total;
  if(c.top_p<1.0F&&order.size()>1){double sum=0.0;std::size_t keep=0;do{sum+=p[keep];++keep;}while(keep<p.size()&&sum<c.top_p);order.resize(keep);p.resize(keep);double retained=std::accumulate(p.begin(),p.end(),0.0);if(retained<=0.0||!std::isfinite(retained))return false;for(double& x:p)x/=retained;}
  const double draw=random_unit(rng);double cumulative=0.0;
  for(std::size_t i=0;i<p.size();++i){cumulative+=p[i];if(draw<cumulative||i+1==p.size()){selected=order[i];return true;}}
