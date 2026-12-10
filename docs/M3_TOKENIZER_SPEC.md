@@ -1,6 +1,6 @@
 # Bachi AI — M3 Tokenizer Design Specification
 
-Status: **M3.4 implementation committed — includes M3.3 versioned vocabulary persistence and a standalone corpus-to-.bpe training tool. CI verification pending.**
+Status: **M3.4 complete — tokenizer persistence and standalone corpus trainer pass host and Android ARM64 CI.**
 
 This document defines the first tokenizer for Bachi AI. M3.1–M3.3 add tokenizer code, tests, and a versioned `.bpe` vocabulary format; they do not add model weights or an inference implementation.
 
