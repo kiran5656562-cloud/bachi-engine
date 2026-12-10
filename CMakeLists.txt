@@ -9,7 +9,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 option(BACHI_BUILD_CLI "Build Bachi Engine CLI executable" ON)
 option(BACHI_BUILD_TESTS "Build Bachi Engine unit tests" ON)
 
-add_library(bachi_engine SHARED src/bachi_engine.cpp)
+add_library(bachi_engine SHARED src/bachi_engine.cpp src/tokenizer.cpp)
 
 target_include_directories(bachi_engine PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -39,4 +39,9 @@ if(BACHI_BUILD_TESTS)
     target_link_libraries(bachi_tests PRIVATE bachi_engine)
     target_compile_options(bachi_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
     add_test(NAME bachi_unit_tests COMMAND bachi_tests)
+
+    add_executable(bachi_tokenizer_tests tests/test_tokenizer.cpp src/tokenizer.cpp)
+    target_include_directories(bachi_tokenizer_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+    target_compile_options(bachi_tokenizer_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    add_test(NAME bachi_tokenizer_tests COMMAND bachi_tokenizer_tests)
 endif()
