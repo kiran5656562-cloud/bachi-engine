@@ -43,7 +43,7 @@ static bool number(std::string_view s, std::size_t& n, std::size_t max) {
 
 int main(int argc, char** argv) {
     if (argc < 4 || argc > 8) {
-        std::cerr << "Usage: bachi_rnn_train corpus.txt tokenizer.bpe model.brnn [vocab=512] [hidden=32] [epochs=3]\n";
+        std::cerr << "Usage: bachi_rnn_train corpus.txt tokenizer.bpe model.brnn [vocab=512] [hidden=32] [epochs=3] [validation.txt]\n";
         return 2;
     }
     std::size_t vocab = 512, hidden = 32, epochs = 3;
