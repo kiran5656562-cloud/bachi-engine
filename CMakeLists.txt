@@ -9,7 +9,19 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 option(BACHI_BUILD_CLI "Build Bachi Engine CLI executable" ON)
 option(BACHI_BUILD_TESTS "Build Bachi Engine unit tests" ON)
 
-add_library(bachi_engine SHARED src/bachi_engine.cpp src/tokenizer.cpp src/bpe.cpp src/tensor.cpp src/layers.cpp)
+add_library(bachi_engine SHARED
+    src/bachi_engine.cpp
+    src/tokenizer.cpp
+    src/bpe.cpp
+    src/tensor.cpp
+    src/layers.cpp
+    src/normalization.cpp
+    src/feed_forward.cpp
+    src/attention.cpp
+    src/positional_encoding.cpp
+    src/matrix_state.cpp
+    src/optimizer.cpp
+)
 
 target_include_directories(bachi_engine PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -39,28 +51,25 @@ target_compile_options(bachi_tokenizer_train PRIVATE -Wall -Wextra -Wpedantic -W
 
 if(BACHI_BUILD_TESTS)
     enable_testing()
-    add_executable(bachi_tests tests/test_engine.cpp)
+
+    function(bachi_add_test target source)
+        add_executable(${target} ${source} ${ARGN})
+        target_include_directories(${target} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
+        add_test(NAME ${target} COMMAND ${target})
+    endfunction()
+
+    bachi_add_test(bachi_tests tests/test_engine.cpp)
     target_link_libraries(bachi_tests PRIVATE bachi_engine)
-    target_compile_options(bachi_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    add_test(NAME bachi_unit_tests COMMAND bachi_tests)
 
-    add_executable(bachi_tokenizer_tests tests/test_tokenizer.cpp src/tokenizer.cpp)
-    target_include_directories(bachi_tokenizer_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
-    target_compile_options(bachi_tokenizer_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    add_test(NAME bachi_tokenizer_tests COMMAND bachi_tokenizer_tests)
-
-    add_executable(bachi_bpe_tests tests/test_bpe.cpp src/bpe.cpp src/tokenizer.cpp)
-    target_include_directories(bachi_bpe_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
-    target_compile_options(bachi_bpe_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    add_test(NAME bachi_bpe_tests COMMAND bachi_bpe_tests)
-
-    add_executable(bachi_tensor_tests tests/test_tensor.cpp src/tensor.cpp)
-    target_include_directories(bachi_tensor_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
-    target_compile_options(bachi_tensor_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    add_test(NAME bachi_tensor_tests COMMAND bachi_tensor_tests)
-
-    add_executable(bachi_layer_tests tests/test_layers.cpp src/layers.cpp src/tensor.cpp)
-    target_include_directories(bachi_layer_tests PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
-    target_compile_options(bachi_layer_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
-    add_test(NAME bachi_layer_tests COMMAND bachi_layer_tests)
+    bachi_add_test(bachi_tokenizer_tests tests/test_tokenizer.cpp src/tokenizer.cpp)
+    bachi_add_test(bachi_bpe_tests tests/test_bpe.cpp src/bpe.cpp src/tokenizer.cpp)
+    bachi_add_test(bachi_tensor_tests tests/test_tensor.cpp src/tensor.cpp)
+    bachi_add_test(bachi_layer_tests tests/test_layers.cpp src/layers.cpp src/tensor.cpp)
+    bachi_add_test(bachi_normalization_tests tests/test_normalization.cpp src/normalization.cpp src/tensor.cpp)
+    bachi_add_test(bachi_feed_forward_tests tests/test_feed_forward.cpp src/feed_forward.cpp src/layers.cpp src/tensor.cpp)
+    bachi_add_test(bachi_attention_tests tests/test_attention.cpp src/attention.cpp src/tensor.cpp)
+    bachi_add_test(bachi_positional_encoding_tests tests/test_positional_encoding.cpp src/positional_encoding.cpp src/tensor.cpp)
+    bachi_add_test(bachi_matrix_state_tests tests/test_matrix_state.cpp src/matrix_state.cpp src/tensor.cpp)
+    bachi_add_test(bachi_optimizer_tests tests/test_optimizer.cpp src/optimizer.cpp src/tensor.cpp)
 endif()
