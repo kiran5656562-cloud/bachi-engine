@@ -69,9 +69,11 @@ int main() {
         return 1;
     }
 
-    Tensor bad_heads;
+    Tensor bad_heads, bad_kv, bad_values;
     if (!Tensor::from_data({2,3,1},{0,0,0,0,0,0},bad_heads) ||
-        bachi::nn::grouped_query_attention(bad_heads,gk,gv,output,true)) {
+        !Tensor::from_data({2,2,1},{0,0,0,0},bad_kv) ||
+        !Tensor::from_data({2,2,1},{1,2,3,4},bad_values) ||
+        bachi::nn::grouped_query_attention(bad_heads,bad_kv,bad_values,output,true)) {
         std::fprintf(stderr,"FAIL: invalid query/KV head ratio accepted\n");
         return 1;
     }
