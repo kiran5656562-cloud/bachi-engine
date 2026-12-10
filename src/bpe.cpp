@@ -166,7 +166,7 @@ bool BpeModel::decode(const std::vector<TokenId>& tokens, std::string& output) c
 bool BpeModel::save_vocab(const std::filesystem::path& path) const {
     if (expansions_.size() < kByteTokenCount || expansions_.size() > kMaxVocabulary ||
         merges_.size() != expansions_.size() - kByteTokenCount) return false;
-    std::string data("BCHBPE1\\0", 8);
+    std::string data("BCHBPE1\0", 8);
     append_u32(data, kFormatVersion);
     append_u32(data, static_cast<std::uint32_t>(expansions_.size()));
     append_u32(data, static_cast<std::uint32_t>(merges_.size()));
@@ -189,10 +189,10 @@ bool BpeModel::load_vocab(const std::filesystem::path& path) {
     if (!file) return false;
     const std::streamoff length = file.tellg();
     if (length < 24 || static_cast<std::uint64_t>(length) > kMaxFileBytes) return false;
-    std::string data(static_cast<std::size_t>(length), '\\0');
+    std::string data(static_cast<std::size_t>(length), '\0');
     file.seekg(0, std::ios::beg);
     file.read(data.data(), length);
-    if (!file || data.compare(0, 8, std::string("BCHBPE1\\0", 8)) != 0) return false;
+    if (!file || data.compare(0, 8, std::string("BCHBPE1\0", 8)) != 0) return false;
 
     std::size_t offset = 8;
     std::uint32_t version = 0, vocab_size = 0, merge_count = 0, pretokenizer = 0;
