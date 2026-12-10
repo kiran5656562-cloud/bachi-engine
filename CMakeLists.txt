@@ -24,6 +24,7 @@ add_library(bachi_engine SHARED
     src/loss.cpp
     src/gradients.cpp
     src/trainer.cpp
+    src/rnn.cpp
     src/hybrid.cpp
     src/inference.cpp
     src/chat.cpp
@@ -90,6 +91,7 @@ if(BACHI_BUILD_TESTS)
     bachi_add_test(bachi_optimizer_tests tests/test_optimizer.cpp src/optimizer.cpp src/tensor.cpp)
     bachi_add_test(bachi_loss_tests tests/test_loss.cpp src/loss.cpp src/tensor.cpp)
     bachi_add_test(bachi_gradient_tests tests/test_gradients.cpp src/gradients.cpp src/tensor.cpp)
+    bachi_add_test(bachi_rnn_tests tests/test_rnn.cpp src/rnn.cpp src/optimizer.cpp src/tensor.cpp)
     bachi_add_test(bachi_trainer_tests tests/test_trainer.cpp src/trainer.cpp src/loss.cpp src/gradients.cpp src/optimizer.cpp src/tensor.cpp)
     bachi_add_test(bachi_hybrid_tests tests/test_hybrid.cpp src/hybrid.cpp src/attention.cpp src/matrix_state.cpp src/positional_encoding.cpp src/tensor.cpp)
     bachi_add_test(bachi_inference_tests tests/test_inference.cpp src/inference.cpp src/bpe.cpp src/tokenizer.cpp src/trainer.cpp src/loss.cpp src/gradients.cpp src/optimizer.cpp src/tensor.cpp)
