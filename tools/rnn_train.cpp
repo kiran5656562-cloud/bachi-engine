@@ -17,5 +17,7 @@ int main(int argc,char** argv){
  bachi::tokenizer::BpeModel tok;if(!tok.train(corpus,vocab,2)||!tok.save_vocab(argv[2]))return 1;auto ids=tok.encode(corpus);if(ids.size()<2)return 1;
  bachi::training::TinyRnnModel model;if(!bachi::training::TinyRnnModel::create(tok.vocabulary_size(),hidden,0xBAC41ULL,model))return 1;
  for(std::size_t e=0;e<epochs;++e){double sum=0;std::size_t steps=0;for(std::size_t start=0;start+1<ids.size();){auto end=std::min(ids.size(),start+65);std::vector<std::size_t> seq(ids.begin()+static_cast<std::ptrdiff_t>(start),ids.begin()+static_cast<std::ptrdiff_t>(end));float loss=0;if(!model.train_step(seq,loss))return 1;sum+=loss;++steps;if(end==ids.size())break;start=end-1;}std::cout<<"epoch "<<e+1<<" loss "<<sum/steps<<" steps "<<steps<<"\n";}
- if(!model.save_weights(argv[3]))return 1;std::cout<<"RNN checkpoint saved; updates="<<model.training_steps()<<"\n";return 0;
+ if(!model.save_weights(argv[3])) return 1;
+ std::cout<<"RNN checkpoint saved; updates="<<model.training_steps()<<"\n";
+ return 0;
 }
