@@ -1,6 +1,6 @@
 # Bachi AI — M3 Tokenizer Design Specification
 
-Status: **Design only — implementation is gated on M2 device acceptance.**
+Status: **M3.1 implemented — byte fallback and UTF-8 validation added; BPE training, merges, and vocabulary serialization remain pending. M2 device acceptance confirmed by user on 2026-12-11.**
 
 This document defines the first tokenizer for Bachi AI. It does not add tokenizer code, model weights, training data, or an inference implementation.
 
