@@ -43,7 +43,7 @@ int main(int argc, char** argv) {
     if (!tok.train(corpus, vocab, 2)) { std::cerr << "Tokenizer training failed.\n"; return 1; }
     if (!tok.save_vocab(argv[2])) { std::cerr << "Could not save tokenizer.\n"; return 1; }
     const auto ids = tok.encode(corpus);
-    if (ids.size() < 2) { std::cerr << "Corpus produced fewer than two tokens.\\n"; return 1; }
+    if (ids.size() < 2) { std::cerr << "Corpus produced fewer than two tokens.\n"; return 1; }
 
     const std::uint64_t v = static_cast<std::uint64_t>(tok.vocabulary_size());
     const std::uint64_t h = static_cast<std::uint64_t>(hidden);
@@ -55,15 +55,15 @@ int main(int argc, char** argv) {
     const std::uint64_t estimated_peak = parameters * 5U * sizeof(float) + activation_bytes;
     constexpr std::uint64_t kTrainingMemoryBudget = 5ULL * 1024ULL * 1024ULL * 1024ULL;
 
-    std::cout << "Tokenizer vocabulary: " << v << "\\n"
-              << "Encoded corpus tokens: " << ids.size() << "\\n"
-              << "RNN parameters: " << parameters << "\\n"
+    std::cout << "Tokenizer vocabulary: " << v << "\n"
+              << "Encoded corpus tokens: " << ids.size() << "\n"
+              << "RNN parameters: " << parameters << "\n"
               << "Checkpoint size: " << checkpoint_bytes << " bytes ("
-              << (checkpoint_bytes / (1024.0 * 1024.0)) << " MiB)\\n"
+              << (checkpoint_bytes / (1024.0 * 1024.0)) << " MiB)\n"
               << "Estimated training peak: " << estimated_peak << " bytes ("
-              << (estimated_peak / (1024.0 * 1024.0)) << " MiB)\\n";
+              << (estimated_peak / (1024.0 * 1024.0)) << " MiB)\n";
     if (estimated_peak > kTrainingMemoryBudget) {
-        std::cerr << "Refusing training: estimated peak exceeds the 5 GiB safety budget.\\n";
+        std::cerr << "Refusing training: estimated peak exceeds the 5 GiB safety budget.\n";
         return 1;
     }
 
