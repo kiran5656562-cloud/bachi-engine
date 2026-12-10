@@ -1,6 +1,8 @@
 #include "bachi/bpe.hpp"
 
 #include <cstdio>
+#include <filesystem>
+#include <fstream>
 #include <string>
 
 int main() {
