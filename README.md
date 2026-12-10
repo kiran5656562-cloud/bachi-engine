@@ -1,11 +1,30 @@
 # Bachi Engine
 
-Original offline AI runtime engine targeting Android ARM64 devices.
+A from-scratch, offline C++20 neural-network runtime and training research project targeting Android ARM64.
 
-## Milestone M1 Scope
-- Standalone C++20 shared library (`libbachi_engine.so`) with stable C ABI (`bachi_api.h`).
-- Zero third-party AI inference engines, zero pretrained weights, zero external APIs.
-- Runtime OS page-size and ARM64 SIMD (`SDOT`/NEON) hardware detection.
-- Host unit tests (`ctest`), native CLI probe (`bachi_cli`), and Android ARM64 NDK r29/r30 build with 16 KB ELF page alignment.
+## Project constraints
+- No pretrained weights or downloaded inference engines.
+- No third-party AI runtime and no network requirement.
+- CPU float32 reference implementations first; optimize only after correctness.
+- Android ARM64 build with 16 KB ELF page alignment.
+- Designed to keep the first trainable experiments small enough to inspect and test.
 
-*(Note: Neural network layers and `.bachi` model loading are not implemented in M1.)*
+## Implemented foundations
+- Byte tokenizer and trainable byte-level BPE vocabulary with versioned serialization.
+- Contiguous row-major tensor core, linear layers, RMSNorm, GELU/SiLU, feed-forward network, attention, GQA sliding window, RoPE, and gated matrix-state recurrence.
+- Hybrid sequence mixer composing RoPE + causal GQA with the gated matrix-state branch.
+- Stable cross-entropy and MSE losses, linear/embedding gradients, AdamW, and a trainable tiny bigram language-model baseline.
+- CRC-checked BPE tokenizer and BMDL model-weight files.
+
+## Build and tests
+The GitHub Actions workflow builds the host C++20 targets, runs CTest, builds Android ARM64 with the NDK, and verifies 16 KB ELF alignment.
+
+## Train a tiny model from a UTF-8 text corpus
+Build the bachi_train target, then run:
+
+    bachi_train corpus.txt tokenizer.bpe model.bmdl [vocab=512] [hidden=32] [epochs=3]
+
+The CLI trains a BPE tokenizer from the supplied corpus, then trains a randomly initialized tiny bigram model on adjacent token pairs. It writes the tokenizer and model weights locally. Corpus input is capped at 16 MiB. No corpus is bundled or uploaded.
+
+## Important limitations
+The integrated M4 mixer is a correctness-first forward reference. Its projections and recurrence gates are supplied by the caller; full automatic differentiation through the hybrid transformer, multi-layer language-model stack, dataset pipeline, and evaluation are not implemented. TinyBigramModel predicts from only the current token, so it is a training proof-of-concept, not a capable conversational assistant. A useful offline assistant requires a much larger properly licensed corpus, more training compute, full-context architecture training, and device profiling.
