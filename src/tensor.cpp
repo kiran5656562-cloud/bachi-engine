@@ -96,6 +96,34 @@ bool relu(const Tensor& input, Tensor& output) {
     return Tensor::from_data(input.shape(), values, output);
 }
 
+
+bool gelu(const Tensor& input, Tensor& output) {
+    if (input.empty()) return false;
+    constexpr double kSqrtTwoOverPi = 0.7978845608028654;
+    constexpr double kGeluCubic = 0.044715;
+    std::vector<float> values(input.values());
+    for (float& value : values) {
+        const double x = static_cast<double>(value);
+        const double inner = kSqrtTwoOverPi * (x + kGeluCubic * x * x * x);
+        const double result = 0.5 * x * (1.0 + std::tanh(inner));
+        if (!std::isfinite(result) || std::fabs(result) > 1.0e+30) return false;
+        value = static_cast<float>(result);
+    }
+    return Tensor::from_data(input.shape(), values, output);
+}
+
+bool silu(const Tensor& input, Tensor& output) {
+    if (input.empty()) return false;
+    std::vector<float> values(input.values());
+    for (float& value : values) {
+        const double x = static_cast<double>(value);
+        const double result = x / (1.0 + std::exp(-x));
+        if (!std::isfinite(result) || std::fabs(result) > 1.0e+30) return false;
+        value = static_cast<float>(result);
+    }
+    return Tensor::from_data(input.shape(), values, output);
+}
+
 bool softmax_last_axis(const Tensor& input, Tensor& output) {
     if (input.empty() || input.shape().empty()) return false;
     const std::size_t width = input.shape().back();
