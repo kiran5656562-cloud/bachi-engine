@@ -1,0 +1,42 @@
+cmake_minimum_required(VERSION 3.22)
+
+project(bachi_engine VERSION 0.1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+option(BACHI_BUILD_CLI "Build Bachi Engine CLI executable" ON)
+option(BACHI_BUILD_TESTS "Build Bachi Engine unit tests" ON)
+
+add_library(bachi_engine SHARED src/bachi_engine.cpp)
+
+target_include_directories(bachi_engine PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+)
+
+target_compile_definitions(bachi_engine PRIVATE BACHI_EXPORTS)
+target_compile_options(bachi_engine PRIVATE -Wall -Wextra -Wpedantic -Werror -fvisibility=hidden)
+
+if(ANDROID)
+    target_link_options(bachi_engine PRIVATE -Wl,-z,max-page-size=16384)
+endif()
+
+if(BACHI_BUILD_CLI)
+    add_executable(bachi_cli cli/main.cpp)
+    target_link_libraries(bachi_cli PRIVATE bachi_engine)
+    target_compile_options(bachi_cli PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    set_target_properties(bachi_cli PROPERTIES BUILD_RPATH "$ORIGIN")
+    if(ANDROID)
+        target_link_options(bachi_cli PRIVATE -Wl,-z,max-page-size=16384 "-Wl,-rpath,$ORIGIN")
+    endif()
+endif()
+
+if(BACHI_BUILD_TESTS)
+    enable_testing()
+    add_executable(bachi_tests tests/test_engine.cpp)
+    target_link_libraries(bachi_tests PRIVATE bachi_engine)
+    target_compile_options(bachi_tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    add_test(NAME bachi_unit_tests COMMAND bachi_tests)
+endif()
