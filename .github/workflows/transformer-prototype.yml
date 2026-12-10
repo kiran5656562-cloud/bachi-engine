@@ -10,7 +10,9 @@ on:
       - "tools/prepare_transformer_data.py"
       - "tools/transformer_generate.py"
       - "tools/transformer_export.py"
+      - "tools/tokenizer_export_bpe.py"
       - "tests/test_transformer_export.py"
+      - "tests/test_tokenizer_export_bpe.py"
       - "tests/test_prepare_transformer_data.py"
       - "tests/test_transformer_generate.py"
       - ".github/workflows/transformer-prototype.yml"
@@ -46,13 +48,15 @@ jobs:
       - name: Install CPU PyTorch
         run: python -m pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
       - name: Compile trainer and tests
-        run: python -m py_compile tools/transformer_train.py tools/prepare_transformer_data.py tools/transformer_generate.py tools/transformer_export.py tests/test_transformer_prototype.py tests/test_prepare_transformer_data.py tests/test_transformer_generate.py tests/test_transformer_export.py tests/test_transformer_train_smoke.py
+        run: python -m py_compile tools/transformer_train.py tools/prepare_transformer_data.py tools/transformer_generate.py tools/transformer_export.py tools/tokenizer_export_bpe.py tests/test_transformer_prototype.py tests/test_prepare_transformer_data.py tests/test_transformer_generate.py tests/test_transformer_export.py tests/test_tokenizer_export_bpe.py tests/test_transformer_train_smoke.py
       - name: Verify BPE document split and encoding
         run: python tests/test_prepare_transformer_data.py
       - name: Verify tokenizer round-trip and reference generation
         run: python tests/test_transformer_generate.py
       - name: Verify portable tensor export format
         run: python tests/test_transformer_export.py
+      - name: Verify native Android BPE tokenizer export
+        run: python tests/test_tokenizer_export_bpe.py
       - name: Verify an actual optimizer step and checkpoint round-trip
         run: python tests/test_transformer_train_smoke.py
       - name: Verify 100 MB architecture and causal behavior
