@@ -96,7 +96,8 @@ bool TinyBigramModel::predict_next(std::size_t id,std::vector<float>& logits) co
  for(std::size_t c=0;c<vocabulary_size_;++c) {
   double sum=output_bias_.values()[c];
   for(std::size_t h=0;h<hidden_size_;++h)sum+=static_cast<double>(embeddings_.values()[id*hidden_size_+h])*output_weights_.values()[c*hidden_size_+h];
-  if(!std::isfinite(sum)||std::fabs(sum)>1.0e30)return false;result[c]=static_cast<float>(sum);
+  if(!std::isfinite(sum)||std::fabs(sum)>1.0e30) return false;
+  result[c]=static_cast<float>(sum);
  }
  logits.swap(result);return true;
 }
@@ -118,7 +119,8 @@ bool TinyBigramModel::load_weights(const std::filesystem::path& path) {
  std::size_t p=8;std::uint32_t version=0,stored=0;std::uint64_t vocab=0,hidden=0;
  if(!read_u32(data,p,version)||!read_u64(data,p,vocab)||!read_u64(data,p,hidden)||version!=1||vocab<2||vocab>65536||hidden==0||hidden>4096||vocab>Tensor::kMaxElements/hidden)return false;
  const std::uint64_t count=2*vocab*hidden+vocab;const std::uint64_t expected=8+4+8+8+count*4+4;
- if(expected!=data.size())return false;std::size_t crcpos=data.size()-4,readpos=crcpos;
+ if(expected!=data.size()) return false;
+ std::size_t crcpos=data.size()-4,readpos=crcpos;
  if(!read_u32(data,readpos,stored)||stored!=crc32(data.substr(0,crcpos)))return false;
  std::vector<float> e(vocab*hidden),w(vocab*hidden),b(vocab);
  for(float& x:e)if(!read_float(data,p,x))return false;
