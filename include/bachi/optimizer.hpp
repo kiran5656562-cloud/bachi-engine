@@ -7,6 +7,8 @@
 
 namespace bachi::training {
 
+using bachi::nn::Tensor;
+
 // AdamW optimizer for one contiguous tensor parameter.
 class AdamW {
 public:
