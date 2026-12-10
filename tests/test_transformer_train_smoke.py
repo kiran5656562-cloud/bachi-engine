@@ -2,6 +2,7 @@
 """Tiny real optimizer-step smoke test for the from-scratch trainer."""
 from __future__ import annotations
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import tempfile
@@ -13,11 +14,11 @@ def main():
         root = Path(td)
         train = root / "train.ids"
         valid = root / "validation.ids"
-        # Deterministic synthetic token stream; keeps this a plumbing test,
-        # not a claim about language quality or a real trained chatbot.
-        values = torch.arange(0, 512, dtype=torch.int16) % 300
-        train.write_bytes(values.numpy().astype("<u2", copy=False).tobytes())
-        valid.write_bytes(values[:256].numpy().astype("<u2", copy=False).tobytes())
+        # Deterministic synthetic stream; plumbing test, not language training.
+        values = [i % 300 for i in range(512)]
+        train.write_bytes(struct.pack("<" + "H" * len(values), *values))
+        valid_values = values[:256]
+        valid.write_bytes(struct.pack("<" + "H" * len(valid_values), *valid_values))
         output = root / "smoke-model"
         subprocess.run([
             sys.executable, str(Path(__file__).resolve().parents[1] / "tools/transformer_train.py"),
