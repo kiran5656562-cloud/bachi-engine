@@ -18,15 +18,13 @@ bool ChatSession::send(const std::string& message,const ChatConfig& config,std::
   if(turns_.size()>config.max_history_turns)turns_.erase(turns_.begin());
   return true;
  }
+ if(!ready_)return false;
  std::vector<Turn> candidate=turns_;
  while(candidate.size()>=config.max_history_turns)candidate.erase(candidate.begin());
  candidate.push_back({message,{}});
  auto build=[&]() {
-  std::string prompt="System: "+system_prompt_+"
-";
-  for(const auto& turn:candidate) { prompt+="User: "+turn.user+"
-"; if(!turn.assistant.empty())prompt+="Bachi: "+turn.assistant+"
-"; }
+  std::string prompt="System: "+system_prompt_+"\n";
+  for(const auto& turn:candidate) { prompt+="User: "+turn.user+"\n"; if(!turn.assistant.empty())prompt+="Bachi: "+turn.assistant+"\n"; }
   prompt+="Bachi:"; return prompt;
  };
  std::string prompt=build();
@@ -35,8 +33,7 @@ bool ChatSession::send(const std::string& message,const ChatConfig& config,std::
  std::string full;
  if(!engine_.generate(prompt,config.generation,full)||full.size()<prompt.size())return false;
  std::string generated=full.substr(prompt.size());
- const auto end=generated.find_first_of("\r
-");if(end!=std::string::npos)generated.resize(end);
+ const auto end=generated.find_first_of("\r\n");if(end!=std::string::npos)generated.resize(end);
  if(generated.empty())return false;
  candidate.back().assistant=generated;turns_=std::move(candidate);reply.swap(generated);return true;
 }
