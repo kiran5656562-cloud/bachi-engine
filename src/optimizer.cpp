@@ -3,7 +3,6 @@
 #include <cmath>
 #include <limits>
 #include <utility>
-#include <vector>
 
 namespace bachi::training {
 
@@ -31,11 +30,12 @@ bool AdamW::step(Tensor& parameter, const Tensor& gradient) {
 
     if (steps_ > 0 && (first_moment_.shape() != parameter.shape() ||
                        second_moment_.shape() != parameter.shape())) return false;
-    Tensor first = first_moment_;
-    Tensor second = second_moment_;
     if (steps_ == 0) {
+        Tensor first, second;
         if (!Tensor::create(parameter.shape(), first) ||
             !Tensor::create(parameter.shape(), second)) return false;
+        first_moment_ = std::move(first);
+        second_moment_ = std::move(second);
     }
 
     const std::size_t next_step = steps_ + 1;
@@ -45,36 +45,42 @@ bool AdamW::step(Tensor& parameter, const Tensor& gradient) {
                                                static_cast<double>(next_step));
     if (!(correction1 > 0.0) || !(correction2 > 0.0)) return false;
 
-    std::vector<float> next_parameter(parameter.size());
-    std::vector<float> next_first(parameter.size());
-    std::vector<float> next_second(parameter.size());
+    const auto& p = parameter.values();
+    const auto& g = gradient.values();
+    const auto& old_m = first_moment_.values();
+    const auto& old_v = second_moment_.values();
+
+    // Preflight every result before mutating any tensor, preserving the
+    // all-or-nothing behavior without allocating three parameter-sized copies.
     for (std::size_t i = 0; i < parameter.size(); ++i) {
-        const double g = gradient.values()[i];
-        const double m = static_cast<double>(beta1_) * first.values()[i] +
-                         (1.0 - beta1_) * g;
-        const double v = static_cast<double>(beta2_) * second.values()[i] +
-                         (1.0 - beta2_) * g * g;
-        const double m_hat = m / correction1;
-        const double v_hat = v / correction2;
-        const double decayed = static_cast<double>(parameter.values()[i]) *
-                               (1.0 - static_cast<double>(learning_rate_) * weight_decay_);
-        const double updated = decayed - static_cast<double>(learning_rate_) *
-                               m_hat / (std::sqrt(v_hat) + epsilon_);
+        const double m = static_cast<double>(beta1_) * old_m[i] +
+                         (1.0 - beta1_) * static_cast<double>(g[i]);
+        const double v = static_cast<double>(beta2_) * old_v[i] +
+                         (1.0 - beta2_) * static_cast<double>(g[i]) * g[i];
+        const double updated = static_cast<double>(p[i]) *
+                               (1.0 - static_cast<double>(learning_rate_) * weight_decay_) -
+                               static_cast<double>(learning_rate_) * (m / correction1) /
+                               (std::sqrt(v / correction2) + epsilon_);
         if (!std::isfinite(m) || !std::isfinite(v) || !std::isfinite(updated) ||
             std::fabs(updated) > 1.0e+30) return false;
-        next_first[i] = static_cast<float>(m);
-        next_second[i] = static_cast<float>(v);
-        next_parameter[i] = static_cast<float>(updated);
     }
 
-    Tensor parameter_candidate, first_candidate, second_candidate;
-    if (!Tensor::from_data(parameter.shape(), next_parameter, parameter_candidate) ||
-        !Tensor::from_data(parameter.shape(), next_first, first_candidate) ||
-        !Tensor::from_data(parameter.shape(), next_second, second_candidate)) return false;
-
-    parameter = std::move(parameter_candidate);
-    first_moment_ = std::move(first_candidate);
-    second_moment_ = std::move(second_candidate);
+    auto& mutable_p = parameter.mutable_values();
+    auto& mutable_m = first_moment_.mutable_values();
+    auto& mutable_v = second_moment_.mutable_values();
+    for (std::size_t i = 0; i < parameter.size(); ++i) {
+        const double m = static_cast<double>(beta1_) * mutable_m[i] +
+                         (1.0 - beta1_) * static_cast<double>(g[i]);
+        const double v = static_cast<double>(beta2_) * mutable_v[i] +
+                         (1.0 - beta2_) * static_cast<double>(g[i]) * g[i];
+        mutable_m[i] = static_cast<float>(m);
+        mutable_v[i] = static_cast<float>(v);
+        const double updated = static_cast<double>(mutable_p[i]) *
+                               (1.0 - static_cast<double>(learning_rate_) * weight_decay_) -
+                               static_cast<double>(learning_rate_) * (m / correction1) /
+                               (std::sqrt(v / correction2) + epsilon_);
+        mutable_p[i] = static_cast<float>(updated);
+    }
     steps_ = next_step;
     return true;
 }
