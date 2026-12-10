@@ -7,10 +7,10 @@
 namespace bachi::nn {
 
 // Small contiguous row-major float32 tensor for the M4.1 CPU foundation.
-// Supported rank: 1..4. Maximum element count: 16,777,216 (64 MiB).
+// Supported rank: 1..4. Maximum element count: 67,108,864 (256 MiB).
 class Tensor {
 public:
-    static constexpr std::size_t kMaxElements = 16U * 1024U * 1024U;
+    static constexpr std::size_t kMaxElements = 64U * 1024U * 1024U;
 
     Tensor() = default;
 
