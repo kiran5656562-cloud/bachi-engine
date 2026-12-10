@@ -1,0 +1,64 @@
+name: Bachi Engine M1 CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  host-build-and-test:
+    name: Host C++20 Build & Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+      - name: Configure CMake (Host)
+        run: cmake -S . -B build-host -DCMAKE_BUILD_TYPE=Release
+      - name: Build Host Targets
+        run: cmake --build build-host -j"$(nproc)"
+      - name: Run Automated Unit Tests
+        run: ctest --test-dir build-host --output-on-failure
+      - name: Smoke Test Host CLI
+        run: ./build-host/bachi_cli
+
+  android-arm64-build:
+    name: Android ARM64 NDK Build (16KB Aligned)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+      - name: Ensure Android NDK r29+ is available
+        run: |
+          NDK_PATH="$(ls -1d "${ANDROID_HOME}"/ndk/30.* "${ANDROID_HOME}"/ndk/29.* 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [[ -z "${NDK_PATH}" ]]; then
+            echo "Installing NDK 30 via sdkmanager..."
+            yes | "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null || true
+            "${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager" "ndk;30.0.16248370"
+            NDK_PATH="${ANDROID_HOME}/ndk/30.0.16248370"
+          fi
+          echo "BACHI_NDK_DIR=${NDK_PATH}" >> "$GITHUB_ENV"
+      - name: Build ARM64 Shared Library & CLI
+        run: bash android/ndk-build.sh build-android
+      - name: Verify 16 KB ELF Page Alignment
+        run: |
+          READELF="${BACHI_NDK_DIR}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          "${READELF}" -lW build-android/libbachi_engine.so
+          if ! "${READELF}" -lW build-android/libbachi_engine.so | awk '/LOAD/ { if ($NF ~ /^0x0*4000$/ || $NF ~ /^0x0*8000$/ || $NF ~ /^0x0*10000$/) ok=1 } END { exit !ok }'; then
+            echo "ERROR: libbachi_engine.so does not show a 16 KB-or-greater LOAD alignment."
+            exit 1
+          fi
+          echo "16 KB ELF alignment verified."
+      - name: Package ARM64 Artifacts
+        run: |
+          mkdir -p dist-arm64/include/bachi
+          cp build-android/libbachi_engine.so dist-arm64/
+          cp build-android/bachi_cli dist-arm64/
+          cp include/bachi/bachi_api.h dist-arm64/include/bachi/
+      - name: Upload ARM64 Artifacts
+        uses: actions/upload-artifact@v6
+        with:
+          name: bachi-engine-arm64-m1
+          path: dist-arm64/
+          retention-days: 14
