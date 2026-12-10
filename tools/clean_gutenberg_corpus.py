@@ -9,9 +9,9 @@ from pathlib import Path
 def clean(source: Path, output: Path) -> tuple[int, int, int]:
     text = source.read_text(encoding="utf-8-sig")
     # Keep the actual book text between Gutenberg's standard boundary markers.
-    text = re.sub(r"(?is)^.*?\\*\\*\\*\\s*START OF (?:THE |THIS )?PROJECT GUTENBERG.*?\\*\\*\\*\\s*", "", text)
-    text = re.sub(r"(?is)\\*\\*\\*\\s*END OF (?:THE |THIS )?PROJECT GUTENBERG.*$", "", text)
-    paragraphs = [re.sub(r"\\s+", " ", p).strip() for p in re.split(r"\\n\\s*\\n", text) if p.strip()]
+    text = re.sub(r"(?is)^.*?\*\*\*\s*START OF (?:THE |THIS )?PROJECT GUTENBERG.*?\*\*\*\s*", "", text)
+    text = re.sub(r"(?is)\*\*\*\s*END OF (?:THE |THIS )?PROJECT GUTENBERG.*$", "", text)
+    paragraphs = [re.sub(r"\s+", " ", p).strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
     seen: set[str] = set()
     unique: list[str] = []
     removed = 0
@@ -23,7 +23,7 @@ def clean(source: Path, output: Path) -> tuple[int, int, int]:
         seen.add(key)
         unique.append(p)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text("\\n\\n".join(unique) + "\\n", encoding="utf-8")
+    output.write_text("\n\n".join(unique) + "\n", encoding="utf-8")
     return len(paragraphs), len(unique), removed
 
 def main() -> int:
