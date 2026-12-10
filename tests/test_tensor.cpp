@@ -61,7 +61,6 @@ int main() {
         return 1;
     }
 
-    const auto old_values = output.values();
     if (bachi::nn::matmul(a, a, output) == false ||
         output.values().size() != 4) {
         std::fprintf(stderr, "FAIL: valid square matmul\n");
