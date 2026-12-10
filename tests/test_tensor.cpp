@@ -46,6 +46,15 @@ int main() {
         return 1;
     }
 
+    Tensor nonlinear;
+    if (!Tensor::from_data({3}, {-2.0F, 0.0F, 2.0F}, nonlinear) ||
+        !bachi::nn::gelu(nonlinear, output) || !near(output.values()[1], 0.0F) ||
+        !bachi::nn::silu(nonlinear, output) || !near(output.values()[1], 0.0F) ||
+        !near(output.values()[2], 1.761594F, 1.0e-4F)) {
+        std::fprintf(stderr, "FAIL: GELU/SiLU activations\n");
+        return 1;
+    }
+
     Tensor logits;
     if (!Tensor::from_data({2, 3}, {1000.0F, 1001.0F, 1002.0F, 1.0F, 1.0F, 1.0F}, logits) ||
         !bachi::nn::softmax_last_axis(logits, output)) {
