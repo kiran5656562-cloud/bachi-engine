@@ -61,6 +61,12 @@ add_executable(bachi_train tools/train_model.cpp src/bpe.cpp src/tokenizer.cpp s
 target_include_directories(bachi_train PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(bachi_train PRIVATE -Wall -Wextra -Wpedantic -Werror)
 
+add_executable(bachi_rnn_train tools/rnn_train.cpp src/rnn.cpp src/bpe.cpp src/tokenizer.cpp src/optimizer.cpp src/tensor.cpp)
+target_include_directories(bachi_rnn_train PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_options(bachi_rnn_train PRIVATE -Wall -Wextra -Wpedantic -Werror)
+add_executable(bachi_rnn_generate tools/rnn_generate.cpp src/rnn.cpp src/bpe.cpp src/tokenizer.cpp src/optimizer.cpp src/tensor.cpp)
+target_include_directories(bachi_rnn_generate PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_options(bachi_rnn_generate PRIVATE -Wall -Wextra -Wpedantic -Werror)
 add_executable(bachi_generate tools/generate_text.cpp src/inference.cpp src/bpe.cpp src/tokenizer.cpp src/trainer.cpp src/loss.cpp src/gradients.cpp src/optimizer.cpp src/tensor.cpp)
 target_include_directories(bachi_generate PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(bachi_generate PRIVATE -Wall -Wextra -Wpedantic -Werror)
