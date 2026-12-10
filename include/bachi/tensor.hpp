@@ -21,6 +21,8 @@ public:
 
     const std::vector<std::size_t>& shape() const noexcept;
     const std::vector<float>& values() const noexcept;
+    // Mutable access for memory-efficient in-place optimizer updates.
+    std::vector<float>& mutable_values() noexcept;
     std::size_t size() const noexcept;
     bool empty() const noexcept;
 
