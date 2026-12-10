@@ -33,6 +33,10 @@ if(BACHI_BUILD_CLI)
     endif()
 endif()
 
+add_executable(bachi_tokenizer_train tools/train_tokenizer.cpp src/bpe.cpp src/tokenizer.cpp)
+target_include_directories(bachi_tokenizer_train PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_options(bachi_tokenizer_train PRIVATE -Wall -Wextra -Wpedantic -Werror)
+
 if(BACHI_BUILD_TESTS)
     enable_testing()
     add_executable(bachi_tests tests/test_engine.cpp)
