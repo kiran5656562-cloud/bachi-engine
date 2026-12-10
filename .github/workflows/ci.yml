@@ -15,7 +15,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
       - name: Validate corpus audit tool
-        run: python3 -m py_compile tools/audit_corpus.py tools/clean_gutenberg_corpus.py tools/plan_rnn_size.py tests/test_rnn_size_plan.py
+        run: |
+          python3 -m py_compile tools/audit_corpus.py tools/clean_gutenberg_corpus.py tools/plan_rnn_size.py tests/test_rnn_size_plan.py
           python3 tests/test_rnn_size_plan.py
       - name: Configure CMake (Host)
         run: cmake -S . -B build-host -DCMAKE_BUILD_TYPE=Release
