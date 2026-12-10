@@ -52,6 +52,10 @@ add_executable(bachi_tokenizer_train tools/train_tokenizer.cpp src/bpe.cpp src/t
 target_include_directories(bachi_tokenizer_train PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(bachi_tokenizer_train PRIVATE -Wall -Wextra -Wpedantic -Werror)
 
+add_executable(bachi_train tools/train_model.cpp src/bpe.cpp src/tokenizer.cpp src/trainer.cpp src/loss.cpp src/gradients.cpp src/optimizer.cpp src/tensor.cpp)
+target_include_directories(bachi_train PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_options(bachi_train PRIVATE -Wall -Wextra -Wpedantic -Werror)
+
 if(BACHI_BUILD_TESTS)
     enable_testing()
 
