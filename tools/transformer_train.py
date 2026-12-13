@@ -8,6 +8,7 @@ the exported weights file contains model tensors only.
 from __future__ import annotations
 
 import argparse
+import copy
 import json
 import os
 from pathlib import Path
@@ -157,6 +158,14 @@ def main() -> int:
         "validation_tokens": valid.numel()
     }, sort_keys=True), flush=True)
 
+    best_validation = float("inf")
+    best_state = None
+    best_path = args.output.with_suffix(".best.weights.pt")
+    if args.resume and best_path.exists():
+        best_state = torch.load(best_path, map_location="cpu", weights_only=True)
+        state = torch.load(resume_path, map_location="cpu", weights_only=False)
+        best_validation = float(state.get("best_validation_loss", float("inf")))
+
     for epoch in range(start_epoch, args.epochs):
         model.train()
         total, count = 0.0, 0
@@ -185,11 +194,21 @@ def main() -> int:
                   "train_loss": total / max(count, 1),
                   "validation_loss": vtotal / max(vcount, 1)}
         print(json.dumps(report, sort_keys=True), flush=True)
+        if report["validation_loss"] < best_validation:
+            best_validation = report["validation_loss"]
+            best_state = {name: value.detach().cpu().clone()
+                          for name, value in model.state_dict().items()}
+            atomic_torch_save(best_state, best_path)
         atomic_torch_save({"model": model.state_dict(), "optimizer": optimizer.state_dict(),
-                           "epoch": epoch + 1, "step": step}, resume_path)
+                           "epoch": epoch + 1, "step": step,
+                           "best_validation_loss": best_validation}, resume_path)
 
     weights_path = args.output.with_suffix(".weights.pt")
-    atomic_torch_save(model.state_dict(), weights_path)
+    if best_state is None:
+        if not best_path.exists():
+            raise RuntimeError("training produced no best-validation checkpoint")
+        best_state = torch.load(best_path, map_location="cpu", weights_only=True)
+    atomic_torch_save(best_state, weights_path)
     actual = weights_path.stat().st_size
     print(json.dumps({"weights_file": str(weights_path), "weights_file_bytes": actual,
                       "unique_fp32_weight_bytes": tensor_bytes(model),
