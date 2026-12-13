@@ -36,7 +36,6 @@ std::vector<std::string_view> split_segments(std::string_view text) {
 constexpr std::size_t kMaxVocabulary = 65536;
 constexpr std::size_t kMaxFileBytes = 1024 * 1024;
 constexpr std::uint32_t kFormatVersion = 1;
-constexpr std::uint32_t kPretokenizerVersion = 1;
 
 void append_u32(std::string& out, std::uint32_t value) {
     for (unsigned int shift = 0; shift < 32; shift += 8)
