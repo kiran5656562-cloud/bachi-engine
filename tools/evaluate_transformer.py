@@ -89,7 +89,7 @@ def assess_response(response: str, concept_groups: list[list[str]],
 
 def keep_first_assistant_turn(response: str) -> str:
     """Remove the next training-conversation turn from a generated answer."""
-    return re.split(r"\\nUser\\s*:", response, maxsplit=1, flags=re.IGNORECASE)[0].strip()
+    return re.split(r"\nUser\s*:", response, maxsplit=1, flags=re.IGNORECASE)[0].strip()
 
 
 def main() -> int:
@@ -118,7 +118,7 @@ def main() -> int:
     for case in CASES:
         prompt_ids = encode(case["prompt"], merges)
         result = generate(model, prompt_ids, args.max_new_tokens, 0.0, 0, device)
-        response = decode(result, merges).strip()
+        response = keep_first_assistant_turn(decode(result, merges))
         failures = assess_response(response, case["concepts"], args.min_answer_chars)
         report.append({
             "prompt": case["prompt"],
