@@ -35,6 +35,26 @@ def read_pairs(root: Path) -> dict[str, list[str]]:
     return domains
 
 
+def split_pairs(domains: dict[str, list[str]], validation_fraction: float,
+                seed: int) -> tuple[list[str], list[str], dict[str, dict[str, int]]]:
+    rng = random.Random(seed)
+    training: list[str] = []
+    validation: list[str] = []
+    counts = {}
+    for domain, pairs in sorted(domains.items()):
+        shuffled = list(pairs)
+        rng.shuffle(shuffled)
+        nval = max(1, min(len(shuffled) - 1, round(len(shuffled) * validation_fraction)))
+        validation.extend(shuffled[:nval])
+        training.extend(shuffled[nval:])
+        counts[domain] = {
+            "total_pairs": len(pairs),
+            "train_pairs": len(pairs) - nval,
+            "validation_pairs": nval,
+        }
+    return training, validation, counts
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--input-dir", type=Path, required=True)
@@ -53,17 +73,9 @@ def main() -> int:
         ap.error("repeat values must be at least one")
 
     domains = read_pairs(args.input_dir)
-    rng = random.Random(args.seed)
-    training: list[str] = []
-    validation: list[str] = []
-    split_counts = {}
-    for domain, pairs in domains.items():
-        shuffled = list(pairs)
-        rng.shuffle(shuffled)
-        nval = max(1, min(len(shuffled) - 1, round(len(shuffled) * args.validation_fraction)))
-        validation.extend(shuffled[:nval])
-        training.extend(shuffled[nval:])
-        split_counts[domain] = {"total_pairs": len(pairs), "train_pairs": len(pairs)-nval, "validation_pairs": nval}
+    training, validation, split_counts = split_pairs(
+        domains, args.validation_fraction, args.seed
+    )
 
     tokenizer_texts = []
     for example in training:
