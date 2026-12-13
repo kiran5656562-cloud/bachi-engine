@@ -23,7 +23,13 @@ def read_pairs(root: Path) -> dict[str, list[str]]:
     for path in sorted(root.rglob("dialogue_*.txt")):
         lines = [line.strip() for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
         pairs: list[str] = []
+        # Corpus files begin with assistant-behaviour guidance. Ignore that
+        # preamble, but remain strict once the first User:/Bachi: pair starts.
         i = 0
+        while i < len(lines) and not lines[i].startswith("User:"):
+            i += 1
+        if i == len(lines):
+            raise ValueError(f"{path}: no User:/Bachi: dialogue pairs found")
         while i < len(lines):
             if not lines[i].startswith("User:"):
                 raise ValueError(f"{path}: expected User: at line {i + 1}")
