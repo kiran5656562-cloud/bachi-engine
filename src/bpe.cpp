@@ -130,7 +130,9 @@ bool BpeModel::train(std::string_view corpus,
 
 std::vector<TokenId> BpeModel::encode(std::string_view input) const {
     std::vector<TokenId> result;
-    for (std::string_view segment : split_segments(input)) {
+    const auto segments = pretokenizer_version_ == 2U
+        ? std::vector<std::string_view>{input} : split_segments(input);
+    for (std::string_view segment : segments) {
         Sequence sequence = encode_bytes(segment);
         for (const BpeMerge& merge : merges_) {
             Sequence replaced;
@@ -170,7 +172,7 @@ bool BpeModel::save_vocab(const std::filesystem::path& path) const {
     append_u32(data, kFormatVersion);
     append_u32(data, static_cast<std::uint32_t>(expansions_.size()));
     append_u32(data, static_cast<std::uint32_t>(merges_.size()));
-    append_u32(data, kPretokenizerVersion);
+    append_u32(data, pretokenizer_version_);
     for (const BpeMerge& merge : merges_) {
         append_u32(data, merge.left);
         append_u32(data, merge.right);
@@ -229,6 +231,7 @@ bool BpeModel::load_vocab(const std::filesystem::path& path) {
     }
     merges_.swap(new_merges);
     expansions_.swap(new_expansions);
+    pretokenizer_version_ = pretokenizer;
     return true;
 }
 
