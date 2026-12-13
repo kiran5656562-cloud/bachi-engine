@@ -38,6 +38,7 @@ public:
 private:
     std::vector<BpeMerge> merges_;
     std::vector<std::string> expansions_;
+    std::uint32_t pretokenizer_version_ = 1;
 };
 
 } // namespace bachi::tokenizer
