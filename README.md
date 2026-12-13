@@ -39,21 +39,18 @@ After training a local model and matching tokenizer, run:
 The runtime supports greedy decoding (temperature 0), temperature sampling, top-k/top-p filtering, repetition penalty, and deterministic seeds. The current checkpoint is still a tiny bigram baseline that predicts from the latest token only; it is not yet the M4 hybrid model.
 
 
-## Transformer research prototype (not yet the Android runtime)
+## 100 MB Transformer training pipeline (training artifact, not Android runtime)
 
-A separate Python reference trainer now defines a decoder-only causal Transformer from random initialization. The default profile uses an 8,192-token vocabulary, width 536, six blocks, eight attention heads, and context 128. Its unique FP32 parameter storage is designed to be approximately 100 MB. This is an architecture target, **not evidence that a 100 MB model has been trained**.
+A reproducible GitHub Actions workflow now fetches three selected classic English texts from a Project Gutenberg-approved rsync mirror, audits them, creates a document-level training/validation split, trains from random initialization, and exports a BACHI tensor bundle plus the matching native BPE tokenizer.
 
-Prepare your own UTF-8 text documents (at least two files, split by document):
+The compact-vocabulary profile is configured for 100,019,168 bytes of unique FP32 trainable weights:
+- vocabulary: 512
+- width: 824
+- layers: 3
+- attention heads: 8
+- context: 128
 
-    python tools/prepare_transformer_data.py --input-dir corpus-text --output-dir build/data --vocab-size 8192
+The training workflow is .github/workflows/train-100m.yml. It runs on a matching push or can be started manually from GitHub Actions. It currently limits training to 800 optimizer steps and uploads the checkpoint, portable bundle, tokenizer, and corpus manifest as the bachi-100m-trained artifact.
 
-Train from scratch:
+**Important quality limitation:** three classic books are only a pipeline bootstrap corpus, not enough data to create a useful general-purpose assistant. A successful 100 MB checkpoint proves the model has been trained and exported at the target size; it does not prove conversational quality. Expand the legally audited corpus, train longer, evaluate held-out perplexity and generation, and profile memory/latency before calling it a usable chatbot. Project Gutenberg asks automated bulk retrieval to use mirrors and warns non-US users to check local copyright law. Native C++ Transformer inference and Android JNI loading remain unfinished; the current Android app still uses its existing small RNN path.
 
-    python tools/transformer_train.py --train-ids build/data/train.ids --validation-ids build/data/validation.ids --output build/bachi-transformer --epochs 1
-
-Export the model tensors and the matching native Android tokenizer:
-
-    python tools/transformer_export.py --checkpoint build/bachi-transformer.weights.pt --output build/bachi-transformer.bachi
-    python tools/tokenizer_export_bpe.py --tokenizer build/data/tokenizer.json --output build/bachi-tokenizer.bpe
-
-The .bachi tensor bundle and .bpe tokenizer must come from the same training run. The Python generator is a reference implementation. Native C++ Transformer inference, Android JNI integration, real-corpus training, and on-device latency and memory validation remain unfinished. The current Android app still uses its existing tiny RNN path; it does not yet load the Transformer bundle.
