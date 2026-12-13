@@ -199,7 +199,7 @@ bool BpeModel::load_vocab(const std::filesystem::path& path) {
     std::uint32_t version = 0, vocab_size = 0, merge_count = 0, pretokenizer = 0;
     if (!read_u32(data, offset, version) || !read_u32(data, offset, vocab_size) ||
         !read_u32(data, offset, merge_count) || !read_u32(data, offset, pretokenizer)) return false;
-    if (version != kFormatVersion || pretokenizer != kPretokenizerVersion ||
+    if (version != kFormatVersion || (pretokenizer != 1U && pretokenizer != 2U) ||
         vocab_size < kByteTokenCount || vocab_size > kMaxVocabulary ||
         merge_count != vocab_size - kByteTokenCount) return false;
     const std::size_t expected = 8U + 16U + static_cast<std::size_t>(merge_count) * 12U + 4U;
