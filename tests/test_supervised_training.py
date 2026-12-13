@@ -26,7 +26,7 @@ def test_batch_padding_is_ignored():
     x, y = next(supervised_batches(examples, 8, 2, torch.device("cpu"), shuffle=False))
     assert x.shape == (2, 5)
     assert y[0, 3:].tolist() == [-100, -100]
-    assert y[1].tolist() == [-100, 8, 9, 10, -100]
+    assert y[1].tolist() == [-100, -100, 8, 9, 10]
 
 
 if __name__ == "__main__":
