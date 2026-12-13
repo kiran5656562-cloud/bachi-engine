@@ -7,9 +7,12 @@ on:
       - "tools/fetch_gutenberg_corpus.py"
       - "tools/build_dialogue_corpus.py"
       - "tools/transformer_train.py"
+      - "tools/prepare_transformer_data.py"
       - "tools/evaluate_transformer.py"
       - ".github/workflows/train-100m.yml"
       - "tests/test_100m_compact_profile.py"
+      - "tests/test_conversation_quality.py"
+      - "tests/test_balanced_transformer_data.py"
   workflow_dispatch:
     inputs:
       approve_release:
