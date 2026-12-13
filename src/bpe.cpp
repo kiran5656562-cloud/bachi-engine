@@ -124,6 +124,7 @@ bool BpeModel::train(std::string_view corpus,
 
     merges_.swap(new_merges);
     expansions_.swap(new_expansions);
+    pretokenizer_version_ = 1U;
     return true;
 }
 
