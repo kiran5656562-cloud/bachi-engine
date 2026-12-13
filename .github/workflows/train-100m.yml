@@ -62,7 +62,7 @@ jobs:
             --weights build/bachi-100m.weights.pt \
             --tokenizer build/data/tokenizer.json \
             --output build/evaluation/conversation.json \
-            --max-new-tokens 80
+            --max-new-tokens 96 --enforce-quality
       - name: Export trained weights and matching tokenizer
         run: |
           python tools/transformer_export.py \
