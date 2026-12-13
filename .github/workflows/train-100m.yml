@@ -43,26 +43,19 @@ jobs:
         run: |
           python tests/test_conversation_quality.py
           python tests/test_balanced_transformer_data.py
-      - name: Fetch selected public-domain source texts from Project Gutenberg mirror
-        run: python tools/fetch_gutenberg_corpus.py --output-dir build/source
-      - name: Audit public-domain corpus and create source manifest
-        run: |
-          python tools/audit_corpus.py build/source/prepared/corpus.txt \
-            --metadata build/source/prepared/corpus-metadata.json \
-            --out-dir build/audited
-      - name: Add original educational dialogue examples
+      - name: Build original educational dialogue corpus
         run: |
           python tools/build_dialogue_corpus.py \
-            --output-dir build/source/prepared/documents/dialogue
-      - name: Prepare document-separated BPE token streams
+            --output-dir build/dialogue
+      - name: Prepare domain-stratified dialogue-only BPE streams
         run: |
-          python tools/prepare_transformer_data.py \
-            --input-dir build/source/prepared/documents \
+          python tools/prepare_dialogue_dataset.py \
+            --input-dir build/dialogue \
             --output-dir build/data \
             --vocab-size 512 \
             --validation-fraction 0.1 \
             --dialogue-bpe-repeat 8 \
-            --dialogue-train-repeat 64
+            --dialogue-train-repeat 4
       - name: Train 100 MB Transformer from random initialization
         run: |
           python tools/transformer_train.py \
