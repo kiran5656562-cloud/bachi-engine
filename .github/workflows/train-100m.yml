@@ -12,6 +12,7 @@ on:
       - "tests/test_100m_compact_profile.py"
       - "tests/test_conversation_quality.py"
       - "tests/test_dialogue_dataset.py"
+      - "tests/test_supervised_training.py"
   workflow_dispatch:
     inputs:
       approve_release:
