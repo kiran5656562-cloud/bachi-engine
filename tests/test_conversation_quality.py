@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from tools.evaluate_transformer import assess_response
+from tools.evaluate_transformer import assess_response, keep_first_assistant_turn
 
 
 def test_relevant_clear_answer_passes():
@@ -33,9 +33,15 @@ def test_repetitive_answer_fails():
     assert "repetitive_3grams" in assess_response(answer, [["gravity"]])
 
 
+def test_next_user_turn_is_not_part_of_assistant_answer():
+    answer = "Gravity pulls objects toward Earth.\nUser: What is mass?\nBachi: ..."
+    assert keep_first_assistant_turn(answer) == "Gravity pulls objects toward Earth."
+
+
 if __name__ == "__main__":
     test_relevant_clear_answer_passes()
     test_short_answer_fails()
     test_off_topic_answer_fails()
     test_repetitive_answer_fails()
+    test_next_user_turn_is_not_part_of_assistant_answer()
     print("Conversation quality gate tests passed.")
