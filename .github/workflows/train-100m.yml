@@ -155,7 +155,7 @@ jobs:
           for SO_FILE in verify-apk/lib/arm64-v8a/libbachi_engine.so verify-apk/lib/arm64-v8a/libbachi_jni.so; do
             "${READELF}" -lW "${SO_FILE}" | python3 -c '
           import re, sys
-          loads = [int(line.split()[-1], 16) for line in sys.stdin if re.match(r"^\\s*LOAD\\s", line)]
+          loads = [int(line.split()[-1], 16) for line in sys.stdin if re.match(r"^\s*LOAD\s", line)]
           if not loads or any(value < 0x4000 for value in loads):
               raise SystemExit("native LOAD segment is not 16 KB aligned")
           print("16 KB LOAD alignment verified:", loads)
