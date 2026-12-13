@@ -41,6 +41,7 @@ jobs:
           python tests/test_conversation_quality.py
           python tests/test_balanced_transformer_data.py
           python tests/test_dialogue_dataset.py
+          python tests/test_supervised_training.py
       - name: Build original educational dialogue corpus
         run: |
           python tools/build_dialogue_corpus.py \
@@ -51,14 +52,15 @@ jobs:
             --input-dir build/dialogue \
             --output-dir build/data \
             --vocab-size 512 \
+            --context 128 \
             --validation-fraction 0.1 \
             --dialogue-bpe-repeat 8 \
             --dialogue-train-repeat 4
       - name: Train 100 MB Transformer from random initialization
         run: |
           python tools/transformer_train.py \
-            --train-ids build/data/train.ids \
-            --validation-ids build/data/validation.ids \
+            --train-examples build/data/train.examples.json \
+            --validation-examples build/data/validation.examples.json \
             --output build/bachi-100m \
             --vocab 512 --width 824 --layers 3 --heads 8 --context 128 \
             --epochs 8 --batch-size 2 --max-steps 1000
