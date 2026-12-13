@@ -17,7 +17,7 @@ def export_tokenizer(source: Path, destination: Path) -> dict:
     if not 256 <= vocab_size <= 8192:
         raise ValueError("native BPE vocabulary must be between 256 and 8192 tokens")
     out = bytearray(b"BCHBPE1\0")
-    out += struct.pack("<IIII", 1, vocab_size, len(merges), 1)
+    out += struct.pack("<IIII", 1, vocab_size, len(merges), 2)
     for index, pair in enumerate(merges):
         if not isinstance(pair, list) or len(pair) != 2:
             raise ValueError(f"merge {index} must be a two-element array")
