@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Regression tests for answer-only supervised Transformer batches."""
+import sys
+from pathlib import Path
 import torch
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from tools.transformer_train import masked_cross_entropy, supervised_batches
 
 
