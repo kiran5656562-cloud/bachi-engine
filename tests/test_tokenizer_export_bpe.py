@@ -21,7 +21,7 @@ def main():
         raw = output.read_bytes()
         assert raw[:8] == b"BCHBPE1\0"
         version, vocab, count, pretokenizer = struct.unpack_from("<IIII", raw, 8)
-        assert (version, vocab, count, pretokenizer) == (1, 259, 3, 1)
+        assert (version, vocab, count, pretokenizer) == (1, 259, 3, 2)
         assert len(raw) == 8 + 16 + 3 * 12 + 4
         assert struct.unpack_from("<III", raw, 24) == (97, 98, 256)
         assert struct.unpack_from("<III", raw, 36) == (256, 99, 257)
