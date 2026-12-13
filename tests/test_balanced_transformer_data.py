@@ -24,7 +24,7 @@ def test_dialogue_line_structure_is_preserved():
 
         docs = dict(load_documents(root))
         assert "User: What is gravity?\nBachi: Gravity pulls objects." == docs["dialogue/dialogue_science.txt"]
-        assert docs["book.txt"] == "A sentence on one line. A second sentence"
+        assert docs["book.txt"] == "A sentence on one line. A second sentence."
 
 
 def test_dialogue_repeat_weights_only_training_dialogue():
