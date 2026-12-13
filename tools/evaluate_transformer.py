@@ -87,6 +87,11 @@ def assess_response(response: str, concept_groups: list[list[str]],
     return failures
 
 
+def keep_first_assistant_turn(response: str) -> str:
+    """Remove the next training-conversation turn from a generated answer."""
+    return re.split(r"\\nUser\\s*:", response, maxsplit=1, flags=re.IGNORECASE)[0].strip()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--weights", type=Path, required=True)
