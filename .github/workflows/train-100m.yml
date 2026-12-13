@@ -11,6 +11,12 @@ on:
       - ".github/workflows/train-100m.yml"
       - "tests/test_100m_compact_profile.py"
   workflow_dispatch:
+    inputs:
+      approve_release:
+        description: 'Approve APK packaging only after reviewing the conversation report'
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -63,7 +69,15 @@ jobs:
             --tokenizer build/data/tokenizer.json \
             --output build/evaluation/conversation.json \
             --max-new-tokens 96 --enforce-quality
+      - name: Upload conversation evaluation report for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: bachi-conversation-evaluation
+          path: build/evaluation/conversation.json
+          if-no-files-found: error
+          retention-days: 30
       - name: Export trained weights and matching tokenizer
+        if: github.event_name == 'workflow_dispatch' && inputs.approve_release == true
         run: |
           python tools/transformer_export.py \
             --checkpoint build/bachi-100m.weights.pt \
@@ -87,6 +101,7 @@ jobs:
           assert 100_000_000 <= header["payload_bytes"] <= 101_000_000
           PY
       - name: Upload trained model artifact
+        if: github.event_name == 'workflow_dispatch' && inputs.approve_release == true
         uses: actions/upload-artifact@v4
         with:
           name: bachi-100m-trained
@@ -102,23 +117,27 @@ jobs:
           if-no-files-found: error
           retention-days: 30
       - name: Check out Android application
+        if: github.event_name == 'workflow_dispatch' && inputs.approve_release == true
         uses: actions/checkout@v5
         with:
           repository: kiran5656562-cloud/bachi-android
           ref: main
           path: android-app
       - name: Install trained Transformer assets into Android app
+        if: github.event_name == 'workflow_dispatch' && inputs.approve_release == true
         run: |
           mkdir -p android-app/app/src/main/assets
           cp build/bachi-100m.bachi android-app/app/src/main/assets/bachi-100m.bachi
           cp build/bachi-tokenizer.bpe android-app/app/src/main/assets/bachi-tokenizer.bpe
           test "$(stat -c %s android-app/app/src/main/assets/bachi-100m.bachi)" -gt 100000000
       - name: Set up JDK 17
+        if: github.event_name == 'workflow_dispatch' && inputs.approve_release == true
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
       - name: Install Android SDK packages and NDK
+        if: github.event_name == 'workflow_dispatch' && inputs.approve_release == true
         shell: bash
         run: |
           SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
@@ -132,10 +151,12 @@ jobs:
           echo "BACHI_NDK_VER=${AVAILABLE_NDK}" >> "${GITHUB_ENV}"
           echo "BACHI_NDK_PATH=${ANDROID_HOME}/ndk/${AVAILABLE_NDK}" >> "${GITHUB_ENV}"
       - name: Set up Gradle 8.13
+        if: github.event_name == 'workflow_dispatch' && inputs.approve_release == true
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.13'
       - name: Build Android APK with the newly trained 100 MB Transformer
+        if: github.event_name == 'workflow_dispatch' && inputs.approve_release == true
         working-directory: android-app
         run: |
           gradle testDebugUnitTest assembleDebug \
@@ -143,6 +164,7 @@ jobs:
             -PbachiEngineDir="${GITHUB_WORKSPACE}" \
             --no-daemon --stacktrace
       - name: Verify 16 KB native alignment and APK zip alignment
+        if: github.event_name == 'workflow_dispatch' && inputs.approve_release == true
         working-directory: android-app
         shell: bash
         run: |
@@ -163,6 +185,7 @@ jobs:
           done
           "${ANDROID_HOME}/build-tools/36.0.0/zipalign" -c -P 16 -v 4 "${APK}"
       - name: Upload Transformer-powered Android APK
+        if: github.event_name == 'workflow_dispatch' && inputs.approve_release == true
         uses: actions/upload-artifact@v6
         with:
           name: bachi-ai-100m-transformer-apk
