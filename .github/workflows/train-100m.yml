@@ -5,6 +5,8 @@ on:
     branches: [ main ]
     paths:
       - "tools/fetch_gutenberg_corpus.py"
+      - "tools/build_dialogue_corpus.py"
+      - "tools/transformer_train.py"
       - ".github/workflows/train-100m.yml"
       - "tests/test_100m_compact_profile.py"
   workflow_dispatch:
@@ -29,11 +31,15 @@ jobs:
           python -m pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
       - name: Fetch selected public-domain source texts from Project Gutenberg mirror
         run: python tools/fetch_gutenberg_corpus.py --output-dir build/source
-      - name: Audit corpus and create held-out source manifest
+      - name: Audit public-domain corpus and create source manifest
         run: |
           python tools/audit_corpus.py build/source/prepared/corpus.txt \
             --metadata build/source/prepared/corpus-metadata.json \
             --out-dir build/audited
+      - name: Add original educational dialogue examples
+        run: |
+          python tools/build_dialogue_corpus.py \
+            --output-dir build/source/prepared/documents/dialogue
       - name: Prepare document-separated BPE token streams
         run: |
           python tools/prepare_transformer_data.py \
@@ -48,7 +54,7 @@ jobs:
             --validation-ids build/data/validation.ids \
             --output build/bachi-100m \
             --vocab 512 --width 824 --layers 3 --heads 8 --context 128 \
-            --epochs 1 --batch-size 2 --max-steps 800
+            --epochs 4 --batch-size 2 --max-steps 1000
       - name: Export trained weights and matching tokenizer
         run: |
           python tools/transformer_export.py \
@@ -83,6 +89,7 @@ jobs:
             build/data/tokenizer.json
             build/audited/manifest.json
             build/bachi-100m.resume.pt
+            build/bachi-100m.best.weights.pt
           if-no-files-found: error
           retention-days: 30
       - name: Check out Android application
