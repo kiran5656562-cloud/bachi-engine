@@ -8,6 +8,7 @@ on:
       - "tests/test_transformer_prototype.py"
       - "tests/test_transformer_train_smoke.py"
       - "tools/build_dialogue_corpus.py"
+      - "tools/evaluate_transformer.py"
       - "tests/test_dialogue_corpus.py"
       - "tests/test_100m_compact_profile.py"
       - "tools/prepare_transformer_data.py"
@@ -51,7 +52,7 @@ jobs:
       - name: Install CPU PyTorch
         run: python -m pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
       - name: Compile trainer and tests
-        run: python -m py_compile tools/transformer_train.py tools/prepare_transformer_data.py tools/transformer_generate.py tools/transformer_export.py tools/tokenizer_export_bpe.py tests/test_transformer_prototype.py tests/test_prepare_transformer_data.py tests/test_transformer_generate.py tests/test_transformer_export.py tests/test_tokenizer_export_bpe.py tests/test_transformer_train_smoke.py tests/test_100m_compact_profile.py tools/build_dialogue_corpus.py tests/test_dialogue_corpus.py
+        run: python -m py_compile tools/transformer_train.py tools/prepare_transformer_data.py tools/transformer_generate.py tools/transformer_export.py tools/tokenizer_export_bpe.py tests/test_transformer_prototype.py tests/test_prepare_transformer_data.py tests/test_transformer_generate.py tests/test_transformer_export.py tests/test_tokenizer_export_bpe.py tests/test_transformer_train_smoke.py tests/test_100m_compact_profile.py tools/build_dialogue_corpus.py tools/evaluate_transformer.py tests/test_dialogue_corpus.py
       - name: Verify original dialogue corpus generation
         run: python tests/test_dialogue_corpus.py
       - name: Verify BPE document split and encoding
