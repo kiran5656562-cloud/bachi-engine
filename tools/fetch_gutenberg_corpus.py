@@ -19,6 +19,16 @@ BOOKS = [
     (1342, "Pride and Prejudice", "Jane Austen", 1817),
     (11, "Alice's Adventures in Wonderland", "Lewis Carroll", 1898),
     (84, "Frankenstein", "Mary Wollstonecraft Shelley", 1851),
+    (98, "A Tale of Two Cities", "Charles Dickens", 1870),
+    (1400, "Great Expectations", "Charles Dickens", 1870),
+    (46, "A Christmas Carol", "Charles Dickens", 1870),
+    (74, "The Adventures of Tom Sawyer", "Mark Twain", 1910),
+    (76, "Adventures of Huckleberry Finn", "Mark Twain", 1910),
+    (120, "Treasure Island", "Robert Louis Stevenson", 1894),
+    (2701, "Moby-Dick", "Herman Melville", 1891),
+    (2600, "War and Peace", "Leo Tolstoy", 1910),
+    (55, "The Wonderful Wizard of Oz", "L. Frank Baum", 1919),
+    (5140, "Little Women", "Louisa May Alcott", 1888),
 ]
 
 
@@ -91,10 +101,10 @@ def main() -> int:
         corpus_path = corpus_dir / "corpus.txt"
         corpus_path.write_text("\n\n".join(texts) + "\n", encoding="utf-8")
         metadata = {
-            "title": "Bachi curated English starter corpus",
-            "source": "Project Gutenberg ebooks 1342, 11, and 84; retrieved from the Project Gutenberg-approved rsync mirror gutenberg.pglaf.org",
+            "title": "Bachi expanded English public-domain corpus",
+            "source": "Project Gutenberg ebooks 1342, 11, 84, 98, 1400, 46, 74, 76, 120, 2701, 2600, 55, and 5140; retrieved from the Project Gutenberg-approved rsync mirror gutenberg.pglaf.org",
             "license": "The authors died more than 60 years ago; nevertheless verify each ebook's own notice and applicable Indian copyright law. Project Gutenberg terms and trademark rules apply while its name or licence is retained.",
-            "attribution": "Jane Austen — Pride and Prejudice (ebook 1342); Lewis Carroll — Alice's Adventures in Wonderland (ebook 11); Mary Wollstonecraft Shelley — Frankenstein (ebook 84). Project Gutenberg: https://www.gutenberg.org/",
+            "attribution": "Selected public-domain English works from Jane Austen, Lewis Carroll, Mary Shelley, Charles Dickens, Mark Twain, Robert Louis Stevenson, Herman Melville, Leo Tolstoy, L. Frank Baum, and Louisa May Alcott. Project Gutenberg: https://www.gutenberg.org/",
         }
         (corpus_dir / "corpus-metadata.json").write_text(
             json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
