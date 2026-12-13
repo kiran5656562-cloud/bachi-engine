@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: bachi-ai-api
+    runtime: docker
+    rootDir: api
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: HF_MODEL_REPO
+        sync: false
+      - key: HF_TOKEN
+        sync: false
+      - key: MODEL_REVISION
+        value: main
