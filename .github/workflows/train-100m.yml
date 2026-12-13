@@ -4,15 +4,13 @@ on:
   push:
     branches: [ main ]
     paths:
-      - "tools/fetch_gutenberg_corpus.py"
       - "tools/build_dialogue_corpus.py"
       - "tools/transformer_train.py"
-      - "tools/prepare_transformer_data.py"
       - "tools/evaluate_transformer.py"
+      - "tools/prepare_dialogue_dataset.py"
       - ".github/workflows/train-100m.yml"
       - "tests/test_100m_compact_profile.py"
       - "tests/test_conversation_quality.py"
-      - "tests/test_balanced_transformer_data.py"
       - "tests/test_dialogue_dataset.py"
   workflow_dispatch:
     inputs:
@@ -34,8 +32,6 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Install mirror client
-        run: sudo apt-get update && sudo apt-get install -y rsync
       - name: Install CPU training dependencies
         run: |
           python -m pip install --no-cache-dir numpy
