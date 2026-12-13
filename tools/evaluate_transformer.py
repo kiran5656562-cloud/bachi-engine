@@ -27,35 +27,35 @@ from tools.transformer_generate import encode, decode, generate
 # not deep semantic correctness.
 CASES = [
     {
-        "prompt": "User: In simple words, what does gravity do?\nBachi:",
+        "prompt": "User: In simple words, what does gravity do?\nBachi: ",
         "concepts": [["gravity", "pull", "attract"], ["mass", "earth", "object"]],
     },
     {
-        "prompt": "User: How can I recognise a prime number?\nBachi:",
+        "prompt": "User: How can I recognise a prime number?\nBachi: ",
         "concepts": [["prime"], ["divisible", "factor", "divide"], ["two", "2"]],
     },
     {
-        "prompt": "User: Give me a sensible way to prepare for an exam.\nBachi:",
+        "prompt": "User: Give me a sensible way to prepare for an exam.\nBachi: ",
         "concepts": [["plan", "schedule"], ["practice", "practise", "questions", "revise", "review"]],
     },
     {
-        "prompt": "User: Explain how a green plant makes its food.\nBachi:",
+        "prompt": "User: Explain how a green plant makes its food.\nBachi: ",
         "concepts": [["plant", "plants"], ["light", "sunlight"], ["sugar", "glucose", "food"]],
     },
     {
-        "prompt": "User: What should you say when you do not know something?\nBachi:",
+        "prompt": "User: What should you say when you do not know something?\nBachi: ",
         "concepts": [["unsure", "uncertain", "know"], ["guess", "invent", "uncertainty", "verify"]],
     },
     {
-        "prompt": "User: Why does the sky usually look blue in daytime?\nBachi:",
+        "prompt": "User: Why does the sky usually look blue in daytime?\nBachi: ",
         "concepts": [["scatter", "scattering"], ["blue"], ["light", "sunlight"]],
     },
     {
-        "prompt": "User: What is the difference between mass and weight?\nBachi:",
+        "prompt": "User: What is the difference between mass and weight?\nBachi: ",
         "concepts": [["mass"], ["weight"], ["gravity", "force"]],
     },
     {
-        "prompt": "User: I still do not understand. Can you explain more simply?\nBachi:",
+        "prompt": "User: I still do not understand. Can you explain more simply?\nBachi: ",
         "concepts": [["simple", "simpler", "means", "explain"]],
     },
 ]
