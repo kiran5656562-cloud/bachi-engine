@@ -1,0 +1,39 @@
+name: Deploy Bachi API to Hugging Face Space
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'api/**'
+      - '.github/workflows/deploy-api-space.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Deploy API source to Hugging Face Space
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_REPO: ${{ vars.HF_SPACE_REPO }}
+        run: |
+          if [[ -z "${HF_TOKEN}" || -z "${HF_SPACE_REPO}" ]]; then
+            echo "Missing HF_TOKEN secret or HF_SPACE_REPO repository variable."
+            exit 1
+          fi
+          python -m pip install --no-cache-dir huggingface_hub
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+          api = HfApi(token=os.environ['HF_TOKEN'])
+          api.create_repo(repo_id=os.environ['HF_SPACE_REPO'], repo_type='space',
+                          space_sdk='docker', exist_ok=True, private=True)
+          api.upload_folder(folder_path='api', repo_id=os.environ['HF_SPACE_REPO'],
+                            repo_type='space', path_in_repo='',
+                            commit_message='Deploy Bachi AI inference API')
+          print('API source deployed to Space.')
+          PY
