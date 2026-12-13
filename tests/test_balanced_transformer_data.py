@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Tests for dialogue-aware formatting and balanced training-token construction."""
 from pathlib import Path
+import sys
 import tempfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from tools.prepare_transformer_data import (
     build_training_ids,
