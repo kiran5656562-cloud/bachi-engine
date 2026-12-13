@@ -36,6 +36,10 @@ jobs:
         run: |
           python -m pip install --no-cache-dir numpy
           python -m pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+      - name: Run training and quality-gate regression tests
+        run: |
+          python tests/test_conversation_quality.py
+          python tests/test_balanced_transformer_data.py
       - name: Fetch selected public-domain source texts from Project Gutenberg mirror
         run: python tools/fetch_gutenberg_corpus.py --output-dir build/source
       - name: Audit public-domain corpus and create source manifest
@@ -53,7 +57,9 @@ jobs:
             --input-dir build/source/prepared/documents \
             --output-dir build/data \
             --vocab-size 512 \
-            --validation-fraction 0.1
+            --validation-fraction 0.1 \
+            --dialogue-bpe-repeat 8 \
+            --dialogue-train-repeat 64
       - name: Train 100 MB Transformer from random initialization
         run: |
           python tools/transformer_train.py \
@@ -61,7 +67,7 @@ jobs:
             --validation-ids build/data/validation.ids \
             --output build/bachi-100m \
             --vocab 512 --width 824 --layers 3 --heads 8 --context 128 \
-            --epochs 4 --batch-size 2 --max-steps 1000
+            --epochs 8 --batch-size 2 --max-steps 1000
       - name: Generate fixed conversation-quality review report
         run: |
           python tools/evaluate_transformer.py \
@@ -70,11 +76,12 @@ jobs:
             --output build/evaluation/conversation.json \
             --max-new-tokens 96 --enforce-quality
       - name: Upload conversation evaluation report for review
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: bachi-conversation-evaluation
           path: build/evaluation/conversation.json
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 30
       - name: Export trained weights and matching tokenizer
         if: github.event_name == 'workflow_dispatch' && inputs.approve_release == true
