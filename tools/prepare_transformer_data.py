@@ -14,16 +14,39 @@ import random
 import struct
 
 
+def is_dialogue_document(name: str) -> bool:
+    path = Path(name)
+    return "dialogue" in path.parts or path.name.startswith("dialogue_")
+
+
 def load_documents(root: Path) -> list[tuple[str, str]]:
     docs = []
     for path in sorted(root.rglob("*.txt")):
-        text = path.read_text(encoding="utf-8", errors="strict")
-        text = " ".join(text.split())
+        raw = path.read_text(encoding="utf-8", errors="strict").replace("\r\n", "\n")
+        relative = str(path.relative_to(root))
+        if is_dialogue_document(relative):
+            # Preserve the exact User:/Bachi: line structure used by app prompts.
+            text = "\n".join(line.strip() for line in raw.splitlines() if line.strip())
+        else:
+            text = " ".join(raw.split())
         if text:
-            docs.append((str(path.relative_to(root)), text))
+            docs.append((relative, text))
     if len(docs) < 2:
         raise ValueError("provide at least two non-empty .txt documents")
     return docs
+
+
+def build_training_ids(training: list[tuple[str, str]],
+                       merges: list[tuple[int, int]],
+                       dialogue_repeat: int) -> list[int]:
+    if dialogue_repeat < 1:
+        raise ValueError("dialogue_repeat must be at least one")
+    ids: list[int] = []
+    for name, text in training:
+        document_ids = encode(text + "\n\n", merges)
+        repeats = dialogue_repeat if is_dialogue_document(name) else 1
+        ids.extend(document_ids * repeats)
+    return ids
 
 
 def train_bpe(texts: list[str], vocab_size: int):
@@ -86,6 +109,10 @@ def main():
     ap.add_argument("--output-dir", type=Path, required=True)
     ap.add_argument("--vocab-size", type=int, default=8192)
     ap.add_argument("--validation-fraction", type=float, default=0.1)
+    ap.add_argument("--dialogue-bpe-repeat", type=int, default=1,
+                    help="weight dialogue documents while learning BPE merges")
+    ap.add_argument("--dialogue-train-repeat", type=int, default=1,
+                    help="repeat training dialogue documents without duplicating validation data")
     ap.add_argument("--seed", type=int, default=20261211)
     args = ap.parse_args()
     if not 256 < args.vocab_size <= 8192:
@@ -93,13 +120,23 @@ def main():
     if not 0.05 <= args.validation_fraction <= 0.4:
         ap.error("validation-fraction must be between 0.05 and 0.4")
 
+    if args.dialogue_bpe_repeat < 1 or args.dialogue_train_repeat < 1:
+        ap.error("dialogue repeat values must be at least one")
+
     docs = load_documents(args.input_dir)
     random.Random(args.seed).shuffle(docs)
     nval = max(1, min(len(docs) - 1, round(len(docs) * args.validation_fraction)))
     validation, training = docs[:nval], docs[nval:]
-    merges, actual_vocab = train_bpe([t for _, t in training], args.vocab_size)
-    train_ids = [token for _, t in training for token in encode(t, merges)]
-    valid_ids = [token for _, t in validation for token in encode(t, merges)]
+
+    # Give conversation formatting and common assistant vocabulary a fair share
+    # of tokenizer merges, while keeping held-out documents completely separate.
+    tokenizer_texts = []
+    for name, text in training:
+        repeats = args.dialogue_bpe_repeat if is_dialogue_document(name) else 1
+        tokenizer_texts.extend([text] * repeats)
+    merges, actual_vocab = train_bpe(tokenizer_texts, args.vocab_size)
+    train_ids = build_training_ids(training, merges, args.dialogue_train_repeat)
+    valid_ids = [token for _, t in validation for token in encode(t + "\n\n", merges)]
     write_ids(args.output_dir / "train.ids", train_ids)
     write_ids(args.output_dir / "validation.ids", valid_ids)
     metadata = {
@@ -109,6 +146,8 @@ def main():
         "requested_vocab_size": args.vocab_size,
         "actual_vocab_size": actual_vocab,
         "merge_count": len(merges),
+        "dialogue_bpe_repeat": args.dialogue_bpe_repeat,
+        "dialogue_train_repeat": args.dialogue_train_repeat,
         "training_documents": [p for p, _ in training],
         "validation_documents": [p for p, _ in validation],
         "training_tokens": len(train_ids),
