@@ -83,6 +83,9 @@ def main() -> int:
             source = fetch_book(book_id, raw_dir / str(book_id))
             text = clean_book(source)
             texts.append(f"{title} — {author} (died {death_year})\n\n{text}")
+            documents_dir = corpus_dir / "documents"
+            documents_dir.mkdir(parents=True, exist_ok=True)
+            (documents_dir / f"{book_id}.txt").write_text(text + "\n", encoding="utf-8")
             print(f"Fetched and cleaned ebook {book_id}: {source.stat().st_size:,} bytes")
         corpus_dir.mkdir(parents=True, exist_ok=True)
         corpus_path = corpus_dir / "corpus.txt"
