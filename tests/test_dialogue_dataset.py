@@ -13,8 +13,9 @@ def test_pairs_are_parsed_and_domains_are_stratified():
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         (root / "dialogue_science.txt").write_text(
-            "User: Q1?\nBachi: A1.\n\nUser: Q2?\nBachi: A2.\n\n"
-            "User: Q3?\nBachi: A3.\n",
+            "Bachi is a helpful learning assistant.\n"
+            "When unsure, it should say so.\n\n"
+            "User: Q1?\nBachi: A1.\n\nUser: Q2?\nBachi: A2.\n\n            "User: Q3?\nBachi: A3.\n",
             encoding="utf-8",
         )
         (root / "dialogue_math.txt").write_text(
