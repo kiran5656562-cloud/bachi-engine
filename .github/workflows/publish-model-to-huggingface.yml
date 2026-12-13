@@ -40,7 +40,7 @@ jobs:
           api = HfApi(token=os.environ["HF_TOKEN"])
           api.create_repo(repo_id=repo, repo_type="model", exist_ok=True, private=True)
           root = Path("model-files")
-          required = ["bachi-100m.weights.pt", "tokenizer.json"]
+          required = ["bachi-100m.weights.pt", "tokenizer.json", "bachi-100m.bachi", "bachi-tokenizer.bpe"]
           for name in required:
               path = next(root.rglob(name), None)
               if path is None:
