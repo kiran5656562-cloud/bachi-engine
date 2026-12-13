@@ -1,0 +1,52 @@
+name: Publish Bachi model to Hugging Face
+
+on:
+  workflow_run:
+    workflows: ["Train Bachi 100 MB model"]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  publish:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download trained model artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: bachi-100m-trained
+          path: model-files
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event.workflow_run.id }}
+      - name: Publish model files when Hugging Face credentials are configured
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_MODEL_REPO: ${{ vars.HF_MODEL_REPO }}
+        run: |
+          if [[ -z "${HF_TOKEN}" || -z "${HF_MODEL_REPO}" ]]; then
+            echo "Skipping: configure HF_TOKEN secret and HF_MODEL_REPO repository variable to publish."
+            exit 0
+          fi
+          python -m pip install --no-cache-dir huggingface_hub
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from huggingface_hub import HfApi
+          repo = os.environ["HF_MODEL_REPO"]
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          api.create_repo(repo_id=repo, repo_type="model", exist_ok=True, private=True)
+          root = Path("model-files")
+          required = ["bachi-100m.weights.pt", "tokenizer.json"]
+          for name in required:
+              path = next(root.rglob(name), None)
+              if path is None:
+                  raise SystemExit(f"Missing required model file: {name}")
+              api.upload_file(path_or_fileobj=str(path), path_in_repo=name,
+                              repo_id=repo, repo_type="model",
+                              commit_message="Publish trained Bachi 100 MB model")
+              print(f"Uploaded {name}: {path.stat().st_size} bytes")
+          PY
