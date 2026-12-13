@@ -8,7 +8,6 @@ the exported weights file contains model tensors only.
 from __future__ import annotations
 
 import argparse
-import copy
 import json
 import os
 from pathlib import Path
