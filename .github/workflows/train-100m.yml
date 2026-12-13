@@ -7,6 +7,7 @@ on:
       - "tools/fetch_gutenberg_corpus.py"
       - "tools/build_dialogue_corpus.py"
       - "tools/transformer_train.py"
+      - "tools/evaluate_transformer.py"
       - ".github/workflows/train-100m.yml"
       - "tests/test_100m_compact_profile.py"
   workflow_dispatch:
@@ -55,6 +56,13 @@ jobs:
             --output build/bachi-100m \
             --vocab 512 --width 824 --layers 3 --heads 8 --context 128 \
             --epochs 4 --batch-size 2 --max-steps 1000
+      - name: Generate fixed conversation-quality review report
+        run: |
+          python tools/evaluate_transformer.py \
+            --weights build/bachi-100m.weights.pt \
+            --tokenizer build/data/tokenizer.json \
+            --output build/evaluation/conversation.json \
+            --max-new-tokens 80
       - name: Export trained weights and matching tokenizer
         run: |
           python tools/transformer_export.py \
@@ -88,6 +96,7 @@ jobs:
             build/bachi-tokenizer.bpe
             build/data/tokenizer.json
             build/audited/manifest.json
+            build/evaluation/conversation.json
             build/bachi-100m.resume.pt
             build/bachi-100m.best.weights.pt
           if-no-files-found: error
