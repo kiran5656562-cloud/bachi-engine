@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Fetch a small, curated Project Gutenberg starter corpus from an approved rsync mirror.
+"""Fetch a curated Project Gutenberg starter corpus from an approved rsync mirror.
 
 The Project Gutenberg robot policy directs automated bulk retrieval to mirrors.
-This script fetches only the listed books, never crawls the catalogue or origin site.
+This script fetches only three named books; it does not crawl the catalogue or origin site.
 """
 from __future__ import annotations
 
@@ -56,9 +56,9 @@ def fetch_book(book_id: int, destination: Path) -> Path:
 
 def clean_book(path: Path) -> str:
     text = path.read_text(encoding="utf-8-sig", errors="strict")
-    text = re.sub(r"(?is)^.*?\\*\\*\\*\\s*START OF (?:THE |THIS )?PROJECT GUTENBERG.*?\\*\\*\\*\\s*", "", text)
-    text = re.sub(r"(?is)\\*\\*\\*\\s*END OF (?:THE |THIS )?PROJECT GUTENBERG.*$", "", text)
-    paragraphs = [re.sub(r"\\s+", " ", p).strip() for p in re.split(r"\\n\\s*\\n", text) if p.strip()]
+    text = re.sub(r"(?is)^.*?\*\*\*\s*START OF (?:THE |THIS )?PROJECT GUTENBERG.*?\*\*\*\s*", "", text)
+    text = re.sub(r"(?is)\*\*\*\s*END OF (?:THE |THIS )?PROJECT GUTENBERG.*$", "", text)
+    paragraphs = [re.sub(r"\s+", " ", p).strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
     seen: set[str] = set()
     unique = []
     for paragraph in paragraphs:
@@ -68,7 +68,7 @@ def clean_book(path: Path) -> str:
             unique.append(paragraph)
     if len(unique) < 10:
         raise RuntimeError(f"{path.name}: fewer than ten unique paragraphs after cleaning")
-    return "\\n\\n".join(unique)
+    return "\n\n".join(unique)
 
 
 def main() -> int:
@@ -82,19 +82,19 @@ def main() -> int:
         for book_id, title, author, death_year in BOOKS:
             source = fetch_book(book_id, raw_dir / str(book_id))
             text = clean_book(source)
-            texts.append(f"{title} — {author} (died {death_year})\\n\\n{text}")
+            texts.append(f"{title} — {author} (died {death_year})\n\n{text}")
             print(f"Fetched and cleaned ebook {book_id}: {source.stat().st_size:,} bytes")
         corpus_dir.mkdir(parents=True, exist_ok=True)
         corpus_path = corpus_dir / "corpus.txt"
-        corpus_path.write_text("\\n\\n".join(texts) + "\\n", encoding="utf-8")
+        corpus_path.write_text("\n\n".join(texts) + "\n", encoding="utf-8")
         metadata = {
-            "title": "Bachi curated English public-domain starter corpus",
+            "title": "Bachi curated English starter corpus",
             "source": "Project Gutenberg ebooks 1342, 11, and 84; retrieved from the Project Gutenberg-approved rsync mirror gutenberg.pglaf.org",
-            "license": "Each work is believed to be out of copyright in India based on author death dates and the general life-plus-60-year term; verify each ebook's own notice and local law. Project Gutenberg terms and trademark rules apply while its name or licence is retained.",
+            "license": "The authors died more than 60 years ago; nevertheless verify each ebook's own notice and applicable Indian copyright law. Project Gutenberg terms and trademark rules apply while its name or licence is retained.",
             "attribution": "Jane Austen — Pride and Prejudice (ebook 1342); Lewis Carroll — Alice's Adventures in Wonderland (ebook 11); Mary Wollstonecraft Shelley — Frankenstein (ebook 84). Project Gutenberg: https://www.gutenberg.org/",
         }
         (corpus_dir / "corpus-metadata.json").write_text(
-            json.dumps(metadata, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+            json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"Corpus ready: {corpus_path} ({corpus_path.stat().st_size:,} bytes)")
     except (OSError, subprocess.CalledProcessError, RuntimeError, UnicodeError) as exc:
         print(f"Corpus preparation failed: {exc}", file=sys.stderr)
