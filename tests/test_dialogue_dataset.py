@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Tests that dialogue examples are paired and split per subject domain."""
 from pathlib import Path
+import sys
 import tempfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from tools.prepare_dialogue_dataset import read_pairs, split_pairs
 
