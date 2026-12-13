@@ -85,3 +85,70 @@ jobs:
             build/bachi-100m.resume.pt
           if-no-files-found: error
           retention-days: 30
+      - name: Check out Android application
+        uses: actions/checkout@v5
+        with:
+          repository: kiran5656562-cloud/bachi-android
+          ref: main
+          path: android-app
+      - name: Install trained Transformer assets into Android app
+        run: |
+          mkdir -p android-app/app/src/main/assets
+          cp build/bachi-100m.bachi android-app/app/src/main/assets/bachi-100m.bachi
+          cp build/bachi-tokenizer.bpe android-app/app/src/main/assets/bachi-tokenizer.bpe
+          test "$(stat -c %s android-app/app/src/main/assets/bachi-100m.bachi)" -gt 100000000
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK packages and NDK
+        shell: bash
+        run: |
+          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "${SDKMANAGER}" --licenses >/dev/null || true
+          AVAILABLE_NDK="$( "${SDKMANAGER}" --list | awk -F'[;|]' '/^[[:space:]]*ndk;[0-9]/ {gsub(/[[:space:]]/, "", $2); if (($2 + 0) >= 29) print $2}' | sort -V | tail -n 1)"
+          if [[ -z "${AVAILABLE_NDK}" ]]; then
+            echo "No NDK r29+ package is available."
+            exit 1
+          fi
+          "${SDKMANAGER}" "platforms;android-36" "build-tools;36.0.0" "cmake;3.22.1" "ndk;${AVAILABLE_NDK}"
+          echo "BACHI_NDK_VER=${AVAILABLE_NDK}" >> "${GITHUB_ENV}"
+          echo "BACHI_NDK_PATH=${ANDROID_HOME}/ndk/${AVAILABLE_NDK}" >> "${GITHUB_ENV}"
+      - name: Set up Gradle 8.13
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.13'
+      - name: Build Android APK with the newly trained 100 MB Transformer
+        working-directory: android-app
+        run: |
+          gradle testDebugUnitTest assembleDebug \
+            -PbachiNdkVersion="${BACHI_NDK_VER}" \
+            -PbachiEngineDir="${GITHUB_WORKSPACE}" \
+            --no-daemon --stacktrace
+      - name: Verify 16 KB native alignment and APK zip alignment
+        working-directory: android-app
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -f "${APK}"
+          mkdir -p verify-apk
+          unzip -o "${APK}" "lib/arm64-v8a/*.so" -d verify-apk
+          READELF="${BACHI_NDK_PATH}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          for SO_FILE in verify-apk/lib/arm64-v8a/libbachi_engine.so verify-apk/lib/arm64-v8a/libbachi_jni.so; do
+            "${READELF}" -lW "${SO_FILE}" | python3 -c '
+          import re, sys
+          loads = [int(line.split()[-1], 16) for line in sys.stdin if re.match(r"^\\s*LOAD\\s", line)]
+          if not loads or any(value < 0x4000 for value in loads):
+              raise SystemExit("native LOAD segment is not 16 KB aligned")
+          print("16 KB LOAD alignment verified:", loads)
+          '
+          done
+          "${ANDROID_HOME}/build-tools/36.0.0/zipalign" -c -P 16 -v 4 "${APK}"
+      - name: Upload Transformer-powered Android APK
+        uses: actions/upload-artifact@v6
+        with:
+          name: bachi-ai-100m-transformer-apk
+          path: android-app/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
