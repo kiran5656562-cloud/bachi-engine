@@ -64,13 +64,16 @@ class BachiTransformer(nn.Module):
 
 
 def read_ids(path: Path, vocab: int) -> torch.Tensor:
-    raw = path.read_bytes()
-    if len(raw) < 4 or len(raw) % 2:
+    # Map the uint16 stream instead of copying the entire corpus into RAM.
+    # Token-range validation happens per batch in batches(), keeping startup
+    # memory and I/O bounded for multi-gigabyte training streams.
+    size = path.stat().st_size
+    if size < 4 or size % 2:
         raise ValueError(f"{path}: expected at least two uint16 token IDs")
-    ids = torch.frombuffer(bytearray(raw), dtype=torch.uint16).to(torch.long)
-    if int(ids.max()) >= vocab:
-        raise ValueError(f"{path}: token ID exceeds vocabulary {vocab}")
-    return ids
+    if vocab < 1 or vocab > 65536:
+        raise ValueError("vocabulary must fit the uint16 token format")
+    return torch.from_file(str(path), shared=False, size=size // 2,
+                           dtype=torch.uint16)
 
 
 def atomic_torch_save(obj: object, path: Path) -> None:
@@ -97,7 +100,7 @@ def tensor_bytes(model: nn.Module) -> int:
     return total
 
 
-def batches(ids: torch.Tensor, context: int, batch_size: int, device: torch.device):
+def batches(ids: torch.Tensor, context: int, batch_size: int, device: torch.device, vocab: int):
     usable = ((ids.numel() - 1) // context) * context
     if usable <= 0:
         raise ValueError("dataset must contain at least context+1 tokens")
@@ -106,7 +109,10 @@ def batches(ids: torch.Tensor, context: int, batch_size: int, device: torch.devi
     for i in range(0, order.numel(), batch_size):
         s = starts[order[i:i + batch_size]]
         offsets = torch.arange(context + 1)
-        chunk = ids[s[:, None] + offsets[None, :]].to(device)
+        chunk = ids[s[:, None] + offsets[None, :]]
+        if int(chunk.max()) >= vocab:
+            raise ValueError(f"token ID exceeds configured vocabulary {vocab}")
+        chunk = chunk.to(torch.long).to(device)
         yield chunk[:, :-1], chunk[:, 1:]
 
 
@@ -225,7 +231,7 @@ def main() -> int:
     for epoch in range(start_epoch, args.epochs):
         model.train()
         total, count = 0.0, 0
-        train_batches = (supervised_batches(train, args.context, args.batch_size, device)
+        train_batches = (supervised_batches(train, args.context, args.batch_size, device, args.vocab)
                          if supervised else batches(train, args.context, args.batch_size, device))
         for x, y in train_batches:
             optimizer.zero_grad(set_to_none=True)
@@ -246,7 +252,7 @@ def main() -> int:
         with torch.no_grad():
             vtotal, vcount = 0.0, 0
             valid_batches = (supervised_batches(valid, args.context, args.batch_size, device, shuffle=False)
-                             if supervised else batches(valid, args.context, args.batch_size, device))
+                             if supervised else batches(valid, args.context, args.batch_size, device, args.vocab))
             for x, y in valid_batches:
                 value = (masked_cross_entropy(model(x), y) if supervised else
                          nn.functional.cross_entropy(model(x).reshape(-1, args.vocab), y.reshape(-1)))
