@@ -109,10 +109,10 @@ def batches(ids: torch.Tensor, context: int, batch_size: int, device: torch.devi
     for i in range(0, order.numel(), batch_size):
         s = starts[order[i:i + batch_size]]
         offsets = torch.arange(context + 1)
-        chunk = ids[s[:, None] + offsets[None, :]]
+        chunk = ids[s[:, None] + offsets[None, :]].to(torch.long)
         if int(chunk.max()) >= vocab:
             raise ValueError(f"token ID exceeds configured vocabulary {vocab}")
-        chunk = chunk.to(torch.long).to(device)
+        chunk = chunk.to(device)
         yield chunk[:, :-1], chunk[:, 1:]
 
 
