@@ -2,6 +2,17 @@ name: Train Bachi from random weights
 
 on:
   workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - ".github/workflows/train-bachi-first.yml"
+      - "tools/build_dialogue_corpus.py"
+      - "tools/prepare_dialogue_dataset.py"
+      - "tools/transformer_train.py"
+      - "tools/transformer_generate.py"
+      - "tests/test_dialogue_dataset.py"
+      - "tests/test_supervised_training.py"
+      - "tests/test_transformer_train_smoke.py"
 
 permissions:
   contents: read
