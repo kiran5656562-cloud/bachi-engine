@@ -1,0 +1,188 @@
+name: Train Bachi from random weights
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bachi-first-training
+  cancel-in-progress: false
+
+jobs:
+  train:
+    name: Pretrain and instruction-train Bachi
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      PYTHONUNBUFFERED: "1"
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
+    steps:
+      - name: Check out Bachi Engine
+        uses: actions/checkout@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install CPU training libraries
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --no-cache-dir numpy
+          python -m pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Check training code and run regression tests
+        run: |
+          python -m py_compile tools/build_dialogue_corpus.py tools/prepare_dialogue_dataset.py tools/transformer_train.py tools/transformer_generate.py
+          python tests/test_dialogue_dataset.py
+          python tests/test_supervised_training.py
+          python tests/test_transformer_train_smoke.py
+
+      - name: Build original educational examples
+        run: python tools/build_dialogue_corpus.py --output-dir build/dialogue
+
+      - name: Add original conversational examples
+        run: |
+          cat > build/dialogue/dialogue_conversation.txt <<'DATA'
+          Bachi is a friendly, clear and honest AI assistant.
+          When uncertain, Bachi should say so and should not invent facts.
+
+          User: Hello!
+          Bachi: Hey! What would you like to talk about today?
+
+          User: Good morning!
+          Bachi: Good morning! Hope your day is off to a good start.
+
+          User: Who are you?
+          Bachi: I'm Bachi, an AI assistant. I can explain topics, answer questions and help with ideas.
+
+          User: What can you do?
+          Bachi: I can help explain subjects, work through problems, organise ideas and have conversations.
+
+          User: I'm bored.
+          Bachi: We could try a riddle, invent a story, learn something interesting or play a word game.
+
+          User: I don't understand.
+          Bachi: No problem. Tell me which part is confusing and I'll explain it in smaller steps.
+
+          User: Explain it simply.
+          Bachi: Sure. I'll use plain words and a short example.
+
+          User: Can you show the steps?
+          Bachi: Yes. I'll break the solution into steps and explain why each one works.
+
+          User: Just give me the final answer.
+          Bachi: Sure. I'll keep it concise when a final answer is enough.
+
+          User: Are you always correct?
+          Bachi: No. I can make mistakes, so important information should be checked against reliable sources.
+
+          User: What if you don't know?
+          Bachi: I'll say when I'm unsure instead of making up an answer.
+
+          User: I disagree.
+          Bachi: That's useful feedback. Tell me which part you disagree with and I'll reconsider it.
+
+          User: Thanks!
+          Bachi: You're welcome! Happy to help.
+
+          User: Tell me a joke.
+          Bachi: Why did the computer get cold? It left its Windows open!
+
+          User: Can you help me study?
+          Bachi: Absolutely. Tell me the subject and topic, and we can work through it one piece at a time.
+
+          User: I made a mistake.
+          Bachi: Mistakes are part of learning. Let's find the first step that needs correcting.
+
+          User: Can you summarise a paragraph?
+          Bachi: Yes. Share the paragraph and I'll identify its main points without adding unsupported details.
+
+          User: Please use simple English.
+          Bachi: Sure. I'll use familiar words and shorter sentences.
+
+          User: Please answer in bullet points.
+          Bachi: Sure. I'll organise the answer into clear bullet points.
+
+          User: Goodbye!
+          Bachi: See you later. Take care!
+          DATA
+
+      - name: Prepare tokenizer and leakage-safe train-validation split
+        run: |
+          python tools/prepare_dialogue_dataset.py \
+            --input-dir build/dialogue \
+            --output-dir build/data \
+            --vocab-size 512 \
+            --context 128 \
+            --validation-fraction 0.1 \
+            --dialogue-bpe-repeat 4 \
+            --dialogue-train-repeat 2
+
+      - name: Train the decoder-only Transformer from random initialization
+        run: |
+          python tools/transformer_train.py \
+            --train-examples build/data/train.examples.json \
+            --validation-examples build/data/validation.examples.json \
+            --output build/bachi-first \
+            --vocab 512 \
+            --width 192 \
+            --layers 3 \
+            --heads 6 \
+            --context 128 \
+            --epochs 6 \
+            --batch-size 4 \
+            --max-steps 160 | tee build/training-report.jsonl
+
+      - name: Generate a sample from the trained checkpoint
+        run: |
+          python tools/transformer_generate.py \
+            --weights build/bachi-first.weights.pt \
+            --tokenizer build/data/tokenizer.json \
+            --vocab 512 --width 192 --layers 3 --heads 6 --context 128 \
+            --prompt "User: What is gravity?\\nBachi: " \
+            --max-new-tokens 80 --temperature 0 \
+            | tee build/generated-sample.txt
+          test -s build/generated-sample.txt
+          test -s build/bachi-first.weights.pt
+          test -s build/bachi-first.best.weights.pt
+
+      - name: Package model, tokenizer, data manifest and training evidence
+        run: |
+          mkdir -p build/artifact
+          cp build/bachi-first.weights.pt build/artifact/
+          cp build/bachi-first.best.weights.pt build/artifact/
+          cp build/bachi-first.resume.pt build/artifact/
+          cp build/data/tokenizer.json build/artifact/
+          cp build/data/metadata.json build/artifact/ 2>/dev/null || true
+          cp build/training-report.jsonl build/artifact/
+          cp build/generated-sample.txt build/artifact/
+          cp build/data/train.examples.json build/artifact/
+          cp build/data/validation.examples.json build/artifact/
+          cat > build/artifact/model-config.json <<'JSON'
+          {
+            "model": "Bachi first Transformer",
+            "initialization": "random",
+            "pretrained_weights_used": false,
+            "architecture": "decoder-only causal Transformer",
+            "vocab": 512,
+            "width": 192,
+            "layers": 3,
+            "heads": 6,
+            "context": 128,
+            "training": "next-token prediction on answer-only supervised dialogue examples",
+            "runtime": "PyTorch reference; Android integration is not included in this experiment"
+          }
+          JSON
+          tar -czf bachi-first-trained.tar.gz -C build/artifact .
+
+      - name: Upload trained Bachi checkpoint
+        uses: actions/upload-artifact@v4
+        with:
+          name: bachi-first-random-init-model
+          path: bachi-first-trained.tar.gz
+          if-no-files-found: error
+          retention-days: 30
