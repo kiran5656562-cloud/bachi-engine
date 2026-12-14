@@ -50,10 +50,12 @@ jobs:
           python tests/test_supervised_training.py
           python tests/test_transformer_tiny_overfit.py
       - name: Build original educational dialogue corpus
+        if: github.event_name == 'workflow_dispatch'
         run: |
           python tools/build_dialogue_corpus.py \
             --output-dir build/dialogue
       - name: Prepare domain-stratified dialogue-only BPE streams
+        if: github.event_name == 'workflow_dispatch'
         run: |
           python tools/prepare_dialogue_dataset.py \
             --input-dir build/dialogue \
@@ -64,6 +66,7 @@ jobs:
             --dialogue-bpe-repeat 8 \
             --dialogue-train-repeat 4
       - name: Train 100 MB Transformer from random initialization
+        if: github.event_name == 'workflow_dispatch'
         run: |
           python tools/transformer_train.py \
             --train-examples build/data/train.examples.json \
@@ -72,6 +75,7 @@ jobs:
             --vocab 512 --width 824 --layers 3 --heads 8 --context 128 \
             --epochs 8 --batch-size 2 --max-steps 1000
       - name: Generate fixed conversation-quality review report
+        if: github.event_name == 'workflow_dispatch'
         run: |
           python tools/evaluate_transformer.py \
             --weights build/bachi-100m.weights.pt \
