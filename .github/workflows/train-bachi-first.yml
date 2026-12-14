@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   train:
-    name: Pretrain and instruction-train Bachi
+    name: Train from random initialization on original Q&A examples
     runs-on: ubuntu-latest
     timeout-minutes: 120
     env:
@@ -143,7 +143,7 @@ jobs:
             --weights build/bachi-first.weights.pt \
             --tokenizer build/data/tokenizer.json \
             --vocab 512 --width 192 --layers 3 --heads 6 --context 128 \
-            --prompt "User: What is gravity?\\nBachi: " \
+            --prompt "User: What is gravity? Bachi:" \
             --max-new-tokens 80 --temperature 0 \
             | tee build/generated-sample.txt
           test -s build/generated-sample.txt
@@ -157,7 +157,6 @@ jobs:
           cp build/bachi-first.best.weights.pt build/artifact/
           cp build/bachi-first.resume.pt build/artifact/
           cp build/data/tokenizer.json build/artifact/
-          cp build/data/metadata.json build/artifact/ 2>/dev/null || true
           cp build/training-report.jsonl build/artifact/
           cp build/generated-sample.txt build/artifact/
           cp build/data/train.examples.json build/artifact/
@@ -173,7 +172,7 @@ jobs:
             "layers": 3,
             "heads": 6,
             "context": 128,
-            "training": "next-token prediction on answer-only supervised dialogue examples",
+            "training": "answer-only supervised training from random initialization",
             "runtime": "PyTorch reference; Android integration is not included in this experiment"
           }
           JSON
