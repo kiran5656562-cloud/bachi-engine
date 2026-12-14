@@ -100,20 +100,38 @@ def tensor_bytes(model: nn.Module) -> int:
     return total
 
 
-def batches(ids: torch.Tensor, context: int, batch_size: int, device: torch.device, vocab: int):
+def batches(ids: torch.Tensor, context: int, batch_size: int,
+           device: torch.device, vocab: int, block_sequences: int = 4096,
+           shuffle: bool = True):
+    """Yield bounded-memory contiguous next-token batches.
+
+    Shuffle block order and then sequence order inside each block. Unlike a
+    corpus-wide randperm, the temporary index tensor is capped by
+    block_sequences, even for multi-billion-token streams.
+    """
     usable = ((ids.numel() - 1) // context) * context
     if usable <= 0:
         raise ValueError("dataset must contain at least context+1 tokens")
-    starts = torch.arange(0, usable, context)
-    order = torch.randperm(starts.numel())
-    for i in range(0, order.numel(), batch_size):
-        s = starts[order[i:i + batch_size]]
-        offsets = torch.arange(context + 1)
-        chunk = ids[s[:, None] + offsets[None, :]].to(torch.long)
-        if int(chunk.max()) >= vocab:
-            raise ValueError(f"token ID exceeds configured vocabulary {vocab}")
-        chunk = chunk.to(device)
-        yield chunk[:, :-1], chunk[:, 1:]
+    sequence_count = usable // context
+    if block_sequences < batch_size:
+        raise ValueError("block_sequences must be at least batch_size")
+    block_count = (sequence_count + block_sequences - 1) // block_sequences
+    block_order = list(range(block_count))
+    if shuffle:
+        random.shuffle(block_order)
+    offsets = torch.arange(context + 1)
+    for block_index in block_order:
+        first = block_index * block_sequences
+        count = min(block_sequences, sequence_count - first)
+        local_order = torch.randperm(count) if shuffle else torch.arange(count)
+        for i in range(0, count, batch_size):
+            local = local_order[i:i + batch_size]
+            starts = (local + first) * context
+            chunk = ids[starts[:, None] + offsets[None, :]].to(torch.long)
+            if int(chunk.min()) < 0 or int(chunk.max()) >= vocab:
+                raise ValueError(f"token ID outside configured vocabulary 0..{vocab - 1}")
+            chunk = chunk.to(device)
+            yield chunk[:, :-1], chunk[:, 1:]
 
 
 def read_examples(path: Path, context: int) -> list[dict]:
@@ -172,12 +190,14 @@ def main() -> int:
     ap.add_argument("--context", type=int, default=128)
     ap.add_argument("--epochs", type=int, default=1)
     ap.add_argument("--batch-size", type=int, default=2)
+    ap.add_argument("--block-sequences", type=int, default=4096,
+                    help="maximum sequences held in the shuffle index at once")
     ap.add_argument("--max-steps", type=int, default=0, help="0 means one full epoch")
     ap.add_argument("--resume", action="store_true")
     args = ap.parse_args()
 
     if min(args.vocab, args.width, args.layers, args.heads, args.context,
-           args.epochs, args.batch_size) <= 0:
+           args.epochs, args.batch_size, args.block_sequences) <= 0:
         ap.error("all dimensions and epoch/batch values must be positive")
     random.seed(20261211)
     torch.manual_seed(20261211)
@@ -192,6 +212,12 @@ def main() -> int:
         model.load_state_dict(state["model"])
         optimizer.load_state_dict(state["optimizer"])
         start_epoch, step = state["epoch"], state["step"]
+        if "python_rng_state" in state:
+            random.setstate(state["python_rng_state"])
+        if "torch_rng_state" in state:
+            torch.set_rng_state(state["torch_rng_state"])
+        if torch.cuda.is_available() and state.get("cuda_rng_state") is not None:
+            torch.cuda.set_rng_state_all(state["cuda_rng_state"])
 
     supervised = args.train_examples is not None or args.validation_examples is not None
     if supervised:
@@ -232,7 +258,7 @@ def main() -> int:
         model.train()
         total, count = 0.0, 0
         train_batches = (supervised_batches(train, args.context, args.batch_size, device, args.vocab)
-                         if supervised else batches(train, args.context, args.batch_size, device))
+                         if supervised else batches(train, args.context, args.batch_size, device, args.vocab, args.block_sequences))
         for x, y in train_batches:
             optimizer.zero_grad(set_to_none=True)
             logits = model(x)
@@ -252,7 +278,7 @@ def main() -> int:
         with torch.no_grad():
             vtotal, vcount = 0.0, 0
             valid_batches = (supervised_batches(valid, args.context, args.batch_size, device, shuffle=False)
-                             if supervised else batches(valid, args.context, args.batch_size, device, args.vocab))
+                             if supervised else batches(valid, args.context, args.batch_size, device, args.vocab, args.block_sequences, shuffle=False))
             for x, y in valid_batches:
                 value = (masked_cross_entropy(model(x), y) if supervised else
                          nn.functional.cross_entropy(model(x).reshape(-1, args.vocab), y.reshape(-1)))
@@ -269,7 +295,7 @@ def main() -> int:
             atomic_torch_save(best_state, best_path)
         atomic_torch_save({"model": model.state_dict(), "optimizer": optimizer.state_dict(),
                            "epoch": epoch + 1, "step": step,
-                           "best_validation_loss": best_validation}, resume_path)
+                           "best_validation_loss": best_validation,\n                           "python_rng_state": random.getstate(),\n                           "torch_rng_state": torch.get_rng_state(),\n                           "cuda_rng_state": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None}, resume_path)
 
     weights_path = args.output.with_suffix(".weights.pt")
     if best_state is None:
