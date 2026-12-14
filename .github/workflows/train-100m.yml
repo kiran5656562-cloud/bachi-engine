@@ -13,6 +13,7 @@ on:
       - "tests/test_conversation_quality.py"
       - "tests/test_dialogue_dataset.py"
       - "tests/test_supervised_training.py"
+      - "tests/test_transformer_tiny_overfit.py"
   workflow_dispatch:
     inputs:
       approve_release:
@@ -47,6 +48,7 @@ jobs:
           python tests/test_balanced_transformer_data.py
           python tests/test_dialogue_dataset.py
           python tests/test_supervised_training.py
+          python tests/test_transformer_tiny_overfit.py
       - name: Build original educational dialogue corpus
         run: |
           python tools/build_dialogue_corpus.py \
